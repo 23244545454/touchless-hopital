@@ -7,6 +7,7 @@
 
 /* ── Design Tokens ── */
 :root {
+  color-scheme: dark;
   /* Backgrounds — lighter, richer navy instead of near-black */
   --bg-primary:    #0f172a;
   --bg-secondary:  #1e293b;
@@ -63,7 +64,29 @@
 
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; color-scheme: dark; }
+
+/* ── Global Form Select & Option (Dark Medical Theme) ── */
+select {
+  color-scheme: dark;
+  background-color: #0c1a2e !important;
+  color: #f0f6ff !important;
+}
+option {
+  background-color: #0c1a2e !important;
+  color: #f0f6ff !important;
+  color-scheme: dark;
+}
+select option {
+  background-color: #0c1a2e !important;
+  color: #f0f6ff !important;
+}
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: #00d4aa !important;
+  color: #030812 !important;
+}
 body {
   font-family: var(--font-body);
   background: var(--bg-primary);
@@ -316,4 +339,100 @@ p  { color: var(--text-secondary); line-height: 1.75; }
 @media (max-width: 480px) {
   .grid-4 { grid-template-columns: 1fr; }
   .nav    { padding: 1rem 1.25rem; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UNIFIED TOUCHLESS vs MANUAL MODE SYSTEM
+   Author: Dana Alghareb (Kuwait University - 2026)
+══════════════════════════════════════════════════════════════ */
+.gesture-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: rgba(0, 212, 170, 0.08);
+  border: 1px solid rgba(0, 212, 170, 0.25);
+  border-radius: 100px;
+  padding: 0.32rem 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+.gesture-mode-pill:hover {
+  border-color: rgba(0, 212, 170, 0.55);
+  color: #fff;
+}
+.gm-dot {
+  width: 7.5px;
+  height: 7.5px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+  animation: blink 1.5s ease infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.gesture-mode-pill strong {
+  color: var(--teal);
+}
+
+/* Manual mode visual states */
+body.manual-active .gm-dot,
+.manual-mode .gm-dot {
+  background: #64748b !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+body.manual-active .gesture-mode-pill strong,
+.manual-mode .gesture-mode-pill strong {
+  color: #94a3b8 !important;
+}
+body.manual-active .gesture-mode-pill,
+.manual-mode .gesture-mode-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Segmented Buttons Group */
+.mode-toggle-group {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.38);
+  border-radius: 9px;
+  padding: 2.5px;
+  gap: 2.5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  align-items: center;
+}
+.mode-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.mode-toggle-btn:hover {
+  color: #fff;
+}
+.mode-toggle-btn.active {
+  background: linear-gradient(135deg, var(--teal), #059669);
+  color: #030a16;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 212, 170, 0.35);
+}
+body.manual-active .mode-toggle-btn.active,
+.manual-mode .mode-toggle-btn.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  box-shadow: none !important;
 }

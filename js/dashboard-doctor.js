@@ -69,9 +69,11 @@
   /* ──────────────────────────────
      FLOATING GESTURE CURSOR
   ────────────────────────────── */
-  cursor.style.display = 'block';
+  let gestureOn = sessionStorage.getItem('hms_control_mode') !== 'manual';
+  if (cursor) cursor.style.display = gestureOn ? 'block' : 'none';
 
   document.addEventListener('mousemove', (e) => {
+    if (!gestureOn) return;
     cursor.style.left = e.clientX + 'px';
     cursor.style.top  = e.clientY + 'px';
 
@@ -455,12 +457,17 @@
   function populateRxPatients(list) {
     const sel = document.getElementById('rx-patient');
     if (!sel) return;
-    sel.innerHTML = '<option value="">— Select patient —</option>';
+    sel.style.backgroundColor = '#0c1a2e';
+    sel.style.color = '#f0f6ff';
+    sel.style.colorScheme = 'dark';
+    sel.innerHTML = '<option value="" style="background-color:#0c1a2e;color:#94a3b8;">— Select patient —</option>';
     const src = list && list.length ? list : HMS.PATIENTS;
     src.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id || p.patient_id;
       opt.textContent = `${p.name} (${p.id || 'P-' + p.patient_id})`;
+      opt.style.backgroundColor = '#0c1a2e';
+      opt.style.color = '#f0f6ff';
       sel.appendChild(opt);
     });
   }
@@ -528,7 +535,7 @@
             age: 40,
             gender: p.gender === 'female' ? 'F' : 'M',
             blood: p.blood_type || 'O+',
-            avatar: p.avatar || '👤',
+            avatar: (p.avatar && !p.avatar.includes('?')) ? p.avatar : '👤',
             dept: 'cardiology',
             room: 'C-301',
             status: 'stable',
@@ -608,16 +615,55 @@
   }
 
   /* ──────────────────────────────
-     GESTURE MODE TOGGLE (click pill)
+     GESTURE MODE TOGGLE (Pill + Segmented Buttons)
   ────────────────────────────── */
-  let gestureOn = true;
-  const gmStatus = document.getElementById('gm-status');
-  document.getElementById('gesture-pill').addEventListener('click', () => {
-    gestureOn = !gestureOn;
-    cursor.style.display = gestureOn ? 'block' : 'none';
-    if (gmStatus) gmStatus.textContent = gestureOn ? 'ON' : 'OFF';
-    showToast(gestureOn ? '✋ Gesture mode enabled' : '🖱 Mouse mode active');
-  });
+  const gmStatus       = document.getElementById('gm-status');
+  const btnDocTouchless= document.getElementById('btn-mode-touchless');
+  const btnDocManual   = document.getElementById('btn-mode-manual');
+  const gesturePillEl  = document.getElementById('gesture-pill');
+
+  function updateDocModeUI(mode, userInitiated = false) {
+    gestureOn = (mode === 'touchless');
+    sessionStorage.setItem('hms_control_mode', mode);
+
+    if (gestureOn) {
+      document.body.classList.remove('manual-active');
+      if (btnDocTouchless) btnDocTouchless.classList.add('active');
+      if (btnDocManual) btnDocManual.classList.remove('active');
+      if (cursor) cursor.style.display = 'block';
+      if (gmStatus) gmStatus.textContent = 'ON';
+      if (userInitiated) {
+        GestureEngine.playBeep(880, 'sine', 0.14);
+        showToast('✋ Touchless Gesture Mode Enabled');
+      }
+    } else {
+      document.body.classList.add('manual-active');
+      cancelDwell();
+      if (btnDocManual) btnDocManual.classList.add('active');
+      if (btnDocTouchless) btnDocTouchless.classList.remove('active');
+      if (cursor) cursor.style.display = 'none';
+      if (gmStatus) gmStatus.textContent = 'OFF';
+      if (userInitiated) {
+        GestureEngine.playBeep(440, 'triangle', 0.14);
+        showToast('🖱️ Manual Mouse Mode Active');
+      }
+    }
+  }
+
+  // Initial Sync from sessionStorage
+  updateDocModeUI(sessionStorage.getItem('hms_control_mode') || 'touchless', false);
+
+  if (btnDocTouchless) {
+    btnDocTouchless.addEventListener('click', () => updateDocModeUI('touchless', true));
+  }
+  if (btnDocManual) {
+    btnDocManual.addEventListener('click', () => updateDocModeUI('manual', true));
+  }
+  if (gesturePillEl) {
+    gesturePillEl.addEventListener('click', () => {
+      updateDocModeUI(gestureOn ? 'manual' : 'touchless', true);
+    });
+  }
 
   /* ──────────────────────────────
      INIT

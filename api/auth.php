@@ -24,7 +24,7 @@ if ($method === 'GET') {
 }
 
 // ---------------------------------------------------------------------
-// 1. REGISTER NEW PATIENT
+// 1. REGISTER NEW USER (PATIENT OR DOCTOR)
 // ---------------------------------------------------------------------
 if ($method === 'POST' && ($action === 'register' || strpos($_SERVER['REQUEST_URI'] ?? '', 'register') !== false)) {
     $data = getJsonBody();
@@ -32,6 +32,11 @@ if ($method === 'POST' && ($action === 'register' || strpos($_SERVER['REQUEST_UR
     $email    = strtolower(trim($data['email'] ?? ''));
     $password = $data['password'] ?? '';
     $phone    = trim($data['phone'] ?? '');
+    $role     = strtolower(trim($data['role'] ?? 'patient'));
+    if (!in_array($role, ['patient', 'doctor', 'nurse', 'admin'])) {
+        $role = 'patient';
+    }
+
     $civilId  = trim($data['civilId'] ?? '');
     $gender   = $data['gender'] ?? 'other';
     $blood    = $data['bloodType'] ?? 'O+';
@@ -48,28 +53,67 @@ if ($method === 'POST' && ($action === 'register' || strpos($_SERVER['REQUEST_UR
         sendResponse(409, ['error' => 'An account with this email already exists']);
     }
 
-    // Insert user
+    $avatar = '👤';
+    if ($role === 'doctor') $avatar = '👨‍⚕️';
+    else if ($role === 'nurse') $avatar = '💉';
+    else if ($role === 'admin') $avatar = '🛡️';
+
+    // Insert into users
     $userStmt = $pdo->prepare('INSERT INTO users (full_name, email, password_hash, role, phone, avatar) VALUES (?, ?, ?, ?, ?, ?)');
-    $userStmt->execute([$fullName, $email, $password, 'patient', $phone ?: null, '👤']);
+    $userStmt->execute([$fullName, $email, $password, $role, $phone ?: null, $avatar]);
     $userId = $pdo->lastInsertId();
 
-    // Insert patient profile
-    $patStmt = $pdo->prepare('INSERT INTO patients (user_id, civil_id, date_of_birth, gender, blood_type, emergency_contact) VALUES (?, ?, ?, ?, ?, ?)');
-    $patStmt->execute([$userId, $civilId ?: null, null, $gender, $blood, $contact]);
-    $patientId = $pdo->lastInsertId();
+    $extra = [];
+    if ($role === 'doctor') {
+        $deptId = (int)($data['departmentId'] ?? 1);
+        $specialization = trim($data['specialization'] ?? 'Specialist Physician');
+        $roomNumber = trim($data['roomNumber'] ?? 'Clinic 101');
+        $bio = trim($data['bio'] ?? 'Registered clinical specialist');
+        $fee = (float)($data['consultationFee'] ?? 30.00);
+
+        $docStmt = $pdo->prepare('INSERT INTO doctors (user_id, department_id, specialization, room_number, bio, consultation_fee) VALUES (?, ?, ?, ?, ?, ?)');
+        $docStmt->execute([$userId, $deptId, $specialization, $roomNumber, $bio, $fee]);
+        $doctorId = $pdo->lastInsertId();
+
+        $extra = [
+            'doctorId' => (int)$doctorId,
+            'departmentId' => $deptId,
+            'specialization' => $specialization,
+            'roomNumber' => $roomNumber
+        ];
+    } else if ($role === 'patient') {
+        // Insert patient profile
+        $patStmt = $pdo->prepare('INSERT INTO patients (user_id, civil_id, date_of_birth, gender, blood_type, emergency_contact) VALUES (?, ?, ?, ?, ?, ?)');
+        $patStmt->execute([$userId, $civilId ?: null, null, $gender, $blood, $contact]);
+        $patientId = $pdo->lastInsertId();
+
+        $extra = [
+            'patientId' => (int)$patientId,
+            'bloodType' => $blood,
+            'civilId' => $civilId
+        ];
+    } else if ($role === 'nurse') {
+        $ward = trim($data['ward'] ?? 'Cardiology Ward · Floor 3');
+        $extra = [
+            'ward' => $ward
+        ];
+    } else if ($role === 'admin') {
+        $extra = [
+            'adminPrivileges' => true
+        ];
+    }
 
     sendResponse(201, [
         'success' => true,
         'message' => 'Account registered successfully via PHP backend',
-        'user' => [
+        'user' => array_merge([
             'id' => (int)$userId,
             'fullName' => $fullName,
             'email' => $email,
-            'role' => 'patient',
+            'role' => $role,
             'phone' => $phone,
-            'avatar' => '👤',
-            'patientId' => (int)$patientId
-        ]
+            'avatar' => $avatar
+        ], $extra)
     ]);
 }
 

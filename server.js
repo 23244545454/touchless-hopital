@@ -90,12 +90,12 @@ async function handleApiRequest(req, res, parsedUrl) {
     }
 
     // -----------------------------------------------------------------
-    // AUTH: REGISTER
+    // AUTH: REGISTER (PATIENT, DOCTOR, NURSE, OR ADMIN)
     // POST /api/auth/register or POST /api/auth.php?action=register
     // -----------------------------------------------------------------
     if ((pathname === '/api/auth/register' || (pathname === '/api/auth' && query.action === 'register')) && method === 'POST') {
       const data = await parseBody(req);
-      const { fullName, email, password, phone, civilId, dob, gender, bloodType, emergencyContact } = data;
+      const { fullName, email, password, phone, role = 'patient', civilId, dob, gender, bloodType, emergencyContact, departmentId, specialization, roomNumber, bio, consultationFee, ward } = data;
 
       if (!fullName || !email || !password) {
         return sendJson(res, 400, { error: 'Full name, email, and password are required' });
@@ -107,26 +107,53 @@ async function handleApiRequest(req, res, parsedUrl) {
         return sendJson(res, 409, { error: 'An account with this email already exists' });
       }
 
+      const validRoles = ['patient', 'doctor', 'nurse', 'admin'];
+      const assignedRole = validRoles.includes(role) ? role : 'patient';
+      
+      let avatar = '👤';
+      if (assignedRole === 'doctor') avatar = '👨‍⚕️';
+      else if (assignedRole === 'nurse') avatar = '💉';
+      else if (assignedRole === 'admin') avatar = '🛡️';
+
       // Create user
       db.run(
         `INSERT INTO users (full_name, email, password_hash, role, phone, avatar) 
-         VALUES (?, ?, ?, 'patient', ?, '👤')`,
-        [fullName.trim(), email.toLowerCase().trim(), password, phone || null]
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [fullName.trim(), email.toLowerCase().trim(), password, assignedRole, phone || null, avatar]
       );
       const newUser = db.get('SELECT id, full_name, email, role, phone, avatar FROM users WHERE email = ?', [email.toLowerCase().trim()]);
 
-      // Create patient profile
-      db.run(
-        `INSERT INTO patients (user_id, civil_id, date_of_birth, gender, blood_type, emergency_contact)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [newUser.id, civilId || null, dob || null, gender || 'other', bloodType || 'O+', emergencyContact || null]
-      );
-      const patient = db.get('SELECT id FROM patients WHERE user_id = ?', [newUser.id]);
+      let extra = {};
+      if (assignedRole === 'doctor') {
+        const deptId = departmentId ? parseInt(departmentId) : 1;
+        const spec = specialization || 'Specialist Physician';
+        const room = roomNumber || 'Clinic 101';
+        db.run(
+          `INSERT INTO doctors (user_id, department_id, specialization, room_number, bio, consultation_fee)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [newUser.id, deptId, spec, room, bio || 'Registered clinical specialist', consultationFee || 30.00]
+        );
+        const doc = db.get('SELECT id as doctor_id, department_id, specialization, room_number FROM doctors WHERE user_id = ?', [newUser.id]);
+        extra = { doctorId: doc.doctor_id, departmentId: doc.department_id, specialization: doc.specialization, roomNumber: doc.room_number };
+      } else if (assignedRole === 'patient') {
+        // Create patient profile
+        db.run(
+          `INSERT INTO patients (user_id, civil_id, date_of_birth, gender, blood_type, emergency_contact)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [newUser.id, civilId || null, dob || null, gender || 'other', bloodType || 'O+', emergencyContact || null]
+        );
+        const patient = db.get('SELECT id FROM patients WHERE user_id = ?', [newUser.id]);
+        extra = { patientId: patient.id, bloodType: bloodType || 'O+', civilId: civilId || null };
+      } else if (assignedRole === 'nurse') {
+        extra = { ward: ward || 'Cardiology Ward · Floor 3' };
+      } else if (assignedRole === 'admin') {
+        extra = { adminPrivileges: true };
+      }
 
       return sendJson(res, 201, {
         success: true,
         message: 'Account registered successfully',
-        user: { ...newUser, patientId: patient.id }
+        user: { ...newUser, ...extra }
       });
     }
 
@@ -246,10 +273,23 @@ async function handleApiRequest(req, res, parsedUrl) {
     }
 
     // -----------------------------------------------------------------
-    // APPOINTMENTS: LIST
+    // APPOINTMENTS: LIST & SLOT AVAILABILITY CHECK
     // GET /api/appointments
     // -----------------------------------------------------------------
     if (pathname === '/api/appointments' && method === 'GET') {
+      if (query.check_doctor_id && query.date) {
+        const booked = db.all(
+          `SELECT appointment_time FROM appointments WHERE doctor_id = ? AND appointment_date = ? AND status IN ('scheduled', 'confirmed')`,
+          [parseInt(query.check_doctor_id), query.date]
+        );
+        return sendJson(res, 200, {
+          success: true,
+          doctorId: parseInt(query.check_doctor_id),
+          date: query.date,
+          bookedSlots: booked.map(b => b.appointment_time)
+        });
+      }
+
       let sql = `
         SELECT a.id, a.patient_id, a.doctor_id, a.department_id,
                a.appointment_date, a.appointment_time, a.status, a.reason, a.notes, a.created_at,
@@ -303,6 +343,83 @@ async function handleApiRequest(req, res, parsedUrl) {
         const doc = db.get('SELECT department_id FROM doctors WHERE id = ?', [doctorId]);
         if (!doc) return sendJson(res, 404, { error: 'Doctor not found' });
         deptId = doc.department_id;
+      }
+
+      // Check collision on the same doctor at the same date & time
+      const conflict = db.get(`
+        SELECT a.id, a.appointment_date, a.appointment_time, 
+               u.full_name as doctor_name, dep.name as department_name, 
+               doc.department_id, doc.specialization
+        FROM appointments a
+        JOIN doctors doc ON a.doctor_id = doc.id
+        JOIN users u ON doc.user_id = u.id
+        JOIN departments dep ON doc.department_id = dep.id
+        WHERE a.doctor_id = ? AND a.appointment_date = ? AND a.appointment_time = ?
+        AND a.status IN ('scheduled', 'confirmed')
+      `, [doctorId, appointmentDate, appointmentTime]);
+
+      if (conflict) {
+        const deptIdForSearch = conflict.department_id;
+
+        // 1. Find alternative FREE doctors in the SAME department (meeting the patient's type of condition)
+        let recommendedDoctors = db.all(`
+          SELECT doc.id, doc.user_id, doc.department_id, doc.specialization, doc.room_number,
+                 doc.available_days, doc.consultation_fee, doc.rating,
+                 u.full_name, u.avatar,
+                 dep.name as department_name, dep.floor as department_floor, dep.icon as department_icon
+          FROM doctors doc
+          JOIN users u ON doc.user_id = u.id
+          JOIN departments dep ON doc.department_id = dep.id
+          WHERE doc.department_id = ? AND doc.id != ?
+          AND doc.id NOT IN (
+            SELECT a2.doctor_id FROM appointments a2
+            WHERE a2.appointment_date = ? AND a2.appointment_time = ?
+            AND a2.status IN ('scheduled', 'confirmed')
+          )
+          ORDER BY doc.rating DESC
+        `, [deptIdForSearch, doctorId, appointmentDate, appointmentTime]);
+
+        // Fallback: If no doctors in same department, recommend top free specialists hospital-wide
+        if (recommendedDoctors.length === 0) {
+          recommendedDoctors = db.all(`
+            SELECT doc.id, doc.user_id, doc.department_id, doc.specialization, doc.room_number,
+                   doc.available_days, doc.consultation_fee, doc.rating,
+                   u.full_name, u.avatar,
+                   dep.name as department_name, dep.floor as department_floor, dep.icon as department_icon
+            FROM doctors doc
+            JOIN users u ON doc.user_id = u.id
+            JOIN departments dep ON doc.department_id = dep.id
+            WHERE doc.id != ?
+            AND doc.id NOT IN (
+              SELECT a2.doctor_id FROM appointments a2
+              WHERE a2.appointment_date = ? AND a2.appointment_time = ?
+              AND a2.status IN ('scheduled', 'confirmed')
+            )
+            ORDER BY doc.rating DESC LIMIT 3
+          `, [doctorId, appointmentDate, appointmentTime]);
+        }
+
+        // 2. Find alternative free time slots for this doctor on this day
+        const allSlots = ['09:00 AM', '10:00 AM', '11:30 AM', '02:00 PM', '03:30 PM'];
+        const booked = db.all(
+          `SELECT appointment_time FROM appointments WHERE doctor_id = ? AND appointment_date = ? AND status IN ('scheduled', 'confirmed')`,
+          [doctorId, appointmentDate]
+        );
+        const bookedTimes = booked.map(b => b.appointment_time);
+        const freeSlots = allSlots.filter(s => !bookedTimes.includes(s));
+
+        return sendJson(res, 409, {
+          success: false,
+          conflict: true,
+          message: `Dr. ${conflict.doctor_name} is already scheduled for an appointment on ${appointmentDate} at ${appointmentTime}.`,
+          doctorName: conflict.doctor_name,
+          departmentName: conflict.department_name,
+          specialization: conflict.specialization,
+          requestedDate: appointmentDate,
+          requestedTime: appointmentTime,
+          recommendedDoctors,
+          alternativeSlots: freeSlots
+        });
       }
 
       // Insert appointment
@@ -428,6 +545,55 @@ async function handleApiRequest(req, res, parsedUrl) {
         ORDER BY p.id ASC
       `);
       return sendJson(res, 200, { success: true, patients });
+    }
+
+    // -----------------------------------------------------------------
+    // USERS: LIST
+    // GET /api/users
+    // -----------------------------------------------------------------
+    if (pathname === '/api/users' && method === 'GET') {
+      const users = db.all(`
+        SELECT id, full_name, email, role, phone, avatar, created_at
+        FROM users
+        ORDER BY id ASC
+      `);
+      return sendJson(res, 200, { success: true, users });
+    }
+
+    // -----------------------------------------------------------------
+    // DATABASE STATS: REAL-TIME COUNTS
+    // GET /api/database/stats
+    // -----------------------------------------------------------------
+    if (pathname === '/api/database/stats' && method === 'GET') {
+      const stats = {
+        users: db.get('SELECT COUNT(*) as count FROM users').count,
+        doctors: db.get('SELECT COUNT(*) as count FROM doctors').count,
+        patients: db.get('SELECT COUNT(*) as count FROM patients').count,
+        appointments: db.get('SELECT COUNT(*) as count FROM appointments').count,
+        prescriptions: db.get('SELECT COUNT(*) as count FROM prescriptions').count,
+        vitals: db.get('SELECT COUNT(*) as count FROM vitals').count,
+        departments: db.get('SELECT COUNT(*) as count FROM departments').count
+      };
+      return sendJson(res, 200, { success: true, stats });
+    }
+
+    // -----------------------------------------------------------------
+    // DATABASE QUERY: SAFE READ-ONLY SELECT RUNNER
+    // POST /api/database/query
+    // -----------------------------------------------------------------
+    if (pathname === '/api/database/query' && method === 'POST') {
+      const data = await parseBody(req);
+      const sql = (data.sql || '').trim();
+      if (!sql) return sendJson(res, 400, { error: 'SQL query cannot be empty' });
+      if (!/^SELECT\s+/i.test(sql)) {
+        return sendJson(res, 403, { error: 'Only SELECT queries are permitted in the live inspector' });
+      }
+      try {
+        const rows = db.all(sql);
+        return sendJson(res, 200, { success: true, count: rows.length, rows });
+      } catch (qErr) {
+        return sendJson(res, 400, { error: qErr.message });
+      }
     }
 
     // Unmatched API endpoint

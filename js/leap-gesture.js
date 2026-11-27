@@ -422,6 +422,13 @@
   function handleLeapFrame(frame) {
     if (!frame || !frame.hands) return;
 
+    // Respect Manual Mode: if user switched to manual, suppress leap gestures & cursor
+    if (sessionStorage.getItem('hms_control_mode') === 'manual') {
+      if (cursorEl) cursorEl.classList.remove('visible');
+      cancelDwell();
+      return;
+    }
+
     if (frame.hands.length === 0) {
       if (state.handPresent) {
         state.handPresent = false;

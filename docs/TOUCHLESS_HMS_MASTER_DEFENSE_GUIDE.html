@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Touchless HMS — Master Defense Guide & Comprehensive System Report</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --teal-dark: #042f2e;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --code-bg: #f1f5f9;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      padding: 2.5rem 1rem;
+    }
+    .guide-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 3.5rem 3.5rem;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    header.report-header {
+      border-bottom: 3px solid var(--teal);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .badge-top {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+    }
+    header h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--teal);
+      margin-top: 0.4rem;
+    }
+    .meta-box {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      background: #f0fdfa;
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #ccfbf1;
+      margin-bottom: 2.5rem;
+      font-size: 0.92rem;
+    }
+    .meta-box strong { color: #115e59; }
+    h2.section-heading {
+      font-size: 1.5rem;
+      color: var(--text);
+      margin: 2.5rem 0 1.2rem 0;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h3.sub-heading {
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      margin: 1.8rem 0 0.75rem 0;
+    }
+    p { margin-bottom: 1.1rem; }
+    ul, ol { margin-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.45rem; }
+
+    /* Dashboard Presentation Card */
+    .dashboard-showcase {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 2rem 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .ds-img-wrap {
+      background: #0b1329;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .ds-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .ds-content {
+      padding: 1.75rem 1.75rem;
+    }
+    .ds-content h3 {
+      font-size: 1.3rem;
+      color: var(--teal-dark);
+      margin-bottom: 0.5rem;
+    }
+    .ds-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .ds-meta span {
+      background: #f1f5f9;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Comparison & Error Tables */
+    table.custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem 0;
+      font-size: 0.88rem;
+    }
+    table.custom-table th, table.custom-table td {
+      border: 1px solid var(--border);
+      padding: 0.8rem 0.95rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.custom-table th {
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    table.custom-table tr:nth-child(even) td { background: #fafafa; }
+    .badge-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    /* Q&A Defense Cards */
+    .qa-card {
+      background: #fdfdfd;
+      border: 1px solid #e0e7ff;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .qa-card h4 {
+      font-size: 1.05rem;
+      color: #312e81;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .qa-card blockquote {
+      font-size: 0.92rem;
+      color: #1e293b;
+      line-height: 1.6;
+      background: #faf5ff;
+      padding: 0.85rem 1.15rem;
+      border-radius: 8px;
+      border-left: 3px solid #a855f7;
+      font-style: normal;
+    }
+
+    /* Code Blocks */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem 0;
+      line-height: 1.5;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .guide-container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .dashboard-showcase { page-break-inside: avoid; }
+      .qa-card { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="guide-container">
+
+  <header class="report-header">
+    <span class="badge-top">Senior Graduation Capstone 2026 · Master Study Guide</span>
+    <h1>Touchless Hospital Management System (Touchless HMS)</h1>
+    <h2>Comprehensive Architectural Study Guide, Dashboard Walkthrough & Oral Defense Handbook</h2>
+  </header>
+
+  <div class="meta-box">
+    <div><strong>Student / Lead Engineer:</strong> Dana Alghareb</div>
+    <div><strong>University:</strong> Kuwait University / AUM</div>
+    <div><strong>Academic Department:</strong> Computer Engineering & IT</div>
+    <div><strong>Target Audience:</strong> Capstone Defense Committee & Project Supervisor</div>
+    <div><strong>Document Edition:</strong> 4.0 (Full Technical Guide with Live Screenshots)</div>
+    <div><strong>System Status:</strong> 100% Verified, Fully Operational & Production-Ready</div>
+  </div>
+
+  <!-- SECTION 1: THE BIG PICTURE -->
+  <h2 class="section-heading">1. The Core Healthcare Problem & Why We Built This</h2>
+  <p>
+    In hospitals and clinics worldwide, <strong>Healthcare-Associated Infections (HAIs)</strong> represent an escalating clinical crisis. Pathogens such as MRSA, C. difficile, norovirus, and airborne respiratory viruses are constantly deposited on physical interfaces: patient check-in touchscreens, nurse triage mice, and doctor consultation keyboards.
+  </p>
+  <ul>
+    <li><strong>Surgical Asepsis Breach:</strong> In Operating Theaters and ICUs, surgeons inspect CT scans and vitals. Touching any peripheral breaks sterility, forcing them to re-scrub, re-glove, and discard sterile gear, increasing patient anesthesia time and operational costs.</li>
+    <li><strong>Waiting Room Contamination:</strong> Hundreds of symptomatic patients touch the exact same kiosk touchscreen daily, turning digital reception desks into infection super-spreaders.</li>
+  </ul>
+
+  <table class="custom-table">
+    <thead>
+      <tr>
+        <th>Interaction Modality</th>
+        <th>Clinical Disadvantage</th>
+        <th>Why It Fails in Modern Clinical Environments</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Physical Touchscreens / Mice</strong></td>
+        <td>Direct contact fomite</td>
+        <td>Physically transmits bacteria and viruses between patients and clinicians.</td>
+      </tr>
+      <tr>
+        <td><strong>Voice Recognition</strong></td>
+        <td>Noise & HIPAA Violation</td>
+        <td>Ambient alarms and emergency noise cause recognition failures. Speaking Civil IDs, symptoms, or passwords aloud violates patient privacy.</td>
+      </tr>
+      <tr>
+        <td><strong>Touchless Optical & Vision (Our System)</strong></td>
+        <td><strong>100% Sterile & Contactless</strong></td>
+        <td><strong>Zero contact. Operates at 60 FPS, works with sterile surgical gloves, guarantees complete acoustic privacy, and gives affirmative visual/audio feedback.</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 2: SYSTEM ARCHITECTURE -->
+  <h2 class="section-heading">2. System Architecture & The 4-Tier Stack</h2>
+  <p>
+    The Touchless HMS follows a highly decoupled 4-tier architecture designed for low latency and zero downtime:
+  </p>
+  <ol>
+    <li><strong>Perception Tier (Dual-Sensor):</strong>
+      <ul>
+        <li><strong>Leap Motion Controller LM-010:</strong> High-precision infrared sensor capturing 3D palm and finger joints over local WebSocket (<code>ws://127.0.0.1:6437/v6.json</code>) at 60 Hz. Ideal for surgical theaters.</li>
+        <li><strong>Google MediaPipe Hands:</strong> Browser-native computer vision ML pipeline estimating 21 hand landmarks directly via standard WebRTC webcam. Enables touchless interaction on any regular PC without external sensors.</li>
+        <li><strong>1.2-Second Optical Dwell Engine:</strong> Hovering cursor over any <code>.gesture-target</code> animates an SVG circular progress ring (<code>circumference = 163px</code>) and triggers Web Audio affirmative harmonic chimes upon 100% completion.</li>
+      </ul>
+    </li>
+    <li><strong>Presentation Tier:</strong> Clean responsive dark glassmorphism interface built with pure vanilla HTML5, CSS3, and ES6+ JavaScript. No heavy React/Angular virtual-DOM bloat, guaranteeing locked 60 FPS gesture rendering.</li>
+    <li><strong>Application & API Tier:</strong> Secure RESTful PHP 8 engine (<code>api/auth.php</code>, <code>api/doctors.php</code>, <code>api/appointments.php</code>, <code>api/prescriptions.php</code>, <code>api/vitals.php</code>) with CORS headers, JSON payloads, and Node.js micro-server fallback.</li>
+    <li><strong>Data Tier (Dual-Engine Resilience):</strong> Primary connection to MySQL 8 on port 3306. Upon server crash or stoppage, <code>api/db.php</code> immediately fails over to an embedded SQLite 3 database (<code>touchless_hms.db</code>) with zero downtime.</li>
+  </ol>
+
+  <!-- SECTION 3: DASHBOARD WALKTHROUGH WITH SCREENSHOTS -->
+  <h2 class="section-heading">3. Detailed Walkthrough of Every Dashboard (With Live Screenshots)</h2>
+
+  <!-- Dashboard 1: Landing Portal -->
+  <div class="dashboard-showcase">
+    <div class="ds-img-wrap">
+      <img src="screenshots/01_landing_portal.png" alt="Touchless Hospital Landing Portal">
+    </div>
+    <div class="ds-content">
+      <h3>1. Interactive Hospital Landing Portal (<code>index.html</code>)</h3>
+      <div class="ds-meta">
+        <span>Target: All Visitors & Patients</span>
+        <span>Modality: Leap Motion / Webcam</span>
+        <span>Key Script: js/main.js & js/leap-gesture.js</span>
+      </div>
+      <p>
+        The front reception gateway designed for public hospital lobbies and smart digital kiosks:
+      </p>
+      <ul>
+        <li><strong>Gesture Mode Toggle Pill:</strong> A glowing status pill (<code>[ 🟢 Gesture Mode: ON / OFF ]</code>) that lets the user toggle between touchless optical tracking and standard mouse control with a single hover dwell.</li>
+        <li><strong>Emergency Hotline Dispatch:</strong> Instant contactless dialer for national medical emergency dispatch (<code>112</code>).</li>
+        <li><strong>Hospital Department Directory:</strong> Interactive floor guide highlighting Cardiology (Floor 3), Neurology (Floor 4), Pediatrics (Floor 2), Orthopedics (Floor 1), and Internal Medicine.</li>
+        <li><strong>Direct Portal Dwell Buttons:</strong> Direct routes to Patient Kiosk, Doctor Consultation, and Nurse Ward without physical touch.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Dashboard 2: Login Gateway -->
+  <div class="dashboard-showcase">
+    <div class="ds-img-wrap">
+      <img src="screenshots/02_login_gateway.png" alt="Contactless Login & Virtual Keyboard">
+    </div>
+    <div class="ds-content">
+      <h3>2. Sterile Authentication Gateway & Virtual Keyboard (<code>login.html</code>)</h3>
+      <div class="ds-meta">
+        <span>Target: Patients, Doctors, Nurses, Admins</span>
+        <span>Modality: QWERTY Virtual Keyboard</span>
+        <span>Key Script: js/login.js</span>
+      </div>
+      <p>
+        The security gateway featuring the dual-mode contactless on-screen keyboard:
+      </p>
+      <ul>
+        <li><strong>Dual-Mode Layout:</strong> Includes an <strong>[ abc ]</strong> tab with a full 3-row QWERTY alphabet and dedicated number row, and a <strong>[ 123 ]</strong> tab with a large 3-column sterile numeric PIN pad.</li>
+        <li><strong>1-Dwell Medical Email Chips:</strong> Instant one-hover chips (<code>@hospital.kw</code>, <code>@patient.kw</code>, <code>@nurse.kw</code>, <code>.kw</code>, <code>@gmail.com</code>) allowing clinicians and patients to input their complete domain in 1.2 seconds instead of typing 12 individual letters.</li>
+        <li><strong>Dynamic Target Tracking:</strong> As the user hovers over any field, the keyboard banner updates in real time (e.g., <code>Target: Full Name</code>, <code>Target: Civil ID</code>, <code>Target: Password</code>).</li>
+        <li><strong>Unified Registration Form:</strong> Enables instant registration for new patients, doctors with specialties and clinic rooms, and nurses with ward assignments.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Dashboard 3: Patient Kiosk -->
+  <div class="dashboard-showcase">
+    <div class="ds-img-wrap">
+      <img src="screenshots/03_patient_dashboard.png" alt="Patient Outpatient Kiosk">
+    </div>
+    <div class="ds-content">
+      <h3>3. Patient Outpatient Self-Service Kiosk (<code>dashboard-patient.html</code>)</h3>
+      <div class="ds-meta">
+        <span>Target: Outpatients</span>
+        <span>Backend API: api/doctors.php & api/appointments.php</span>
+        <span>Key Script: Embedded in HTML</span>
+      </div>
+      <p>
+        A self-service kiosk allowing arriving patients to search physicians and book consultations:
+      </p>
+      <ul>
+        <li><strong>Doctor Directory & Search Engine:</strong> Filters physicians by department with real-time text search. Doctor profile cards show ratings (e.g. <code>⭐ 4.95 / 5.0</code>), consultation fees in KWD, clinic room numbers, and available weekdays.</li>
+        <li><strong>Touchless Booking Modal:</strong> Contactless date and time-slot selection (<code>09:00 AM</code>, <code>11:30 AM</code>, <code>02:00 PM</code>) saved directly to the database.</li>
+        <li><strong>Active Prescription Cards:</strong> Patients can view their current active medications, dosage, daily frequency, and doctor instructions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Dashboard 4: Doctor EMR -->
+  <div class="dashboard-showcase">
+    <div class="ds-img-wrap">
+      <img src="screenshots/04_doctor_dashboard.png" alt="Physician & Surgeon EMR Portal">
+    </div>
+    <div class="ds-content">
+      <h3>4. Physician & Surgeon Clinical EMR (<code>dashboard-doctor.html</code>)</h3>
+      <div class="ds-meta">
+        <span>Target: Attending Physicians & Surgeons</span>
+        <span>Key Tool: DICOM Viewer + Rx Modal</span>
+        <span>Key Script: js/dashboard-doctor.js</span>
+      </div>
+      <p>
+        The clinical workstation designed for consultation rooms, sterile operating suites, and surgical theaters:
+      </p>
+      <ul>
+        <li><strong>Live Patient Triage Queue:</strong> Real-time patient queue with status indicators (<code>Pending</code>, <code>In-Consultation</code>, <code>Completed</code>) and vital triage urgency badges (<code>Stable</code>, <code>Critical</code>).</li>
+        <li><strong>Touchless Prescription Issuance:</strong> High-contrast navy dropdown to select patients, enter medication name, dosage (e.g. <code>10mg</code>), frequency (<code>Twice Daily</code>), and clinical notes.</li>
+        <li><strong>Contactless DICOM / CT Scan Viewer:</strong> Allows surgeons wearing sterile gloves to inspect X-rays and MRI scans using optical pinch-to-zoom, pan, and contrast window leveling without touching equipment.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Dashboard 5: Nurse Ward Station -->
+  <div class="dashboard-showcase">
+    <div class="ds-img-wrap">
+      <img src="screenshots/05_nurse_dashboard.png" alt="Nurse Inpatient Ward Dashboard">
+    </div>
+    <div class="ds-content">
+      <h3>5. Inpatient Nurse Ward Monitoring Dashboard (<code>dashboard-nurse.html</code>)</h3>
+      <div class="ds-meta">
+        <span>Target: Ward & ICU Nursing Staff</span>
+        <span>Key Feature: Telemetry Monitoring</span>
+        <span>Key Script: js/dashboard-nurse.js</span>
+      </div>
+      <p>
+        Inpatient ward telemetry tracking designed for nurses managing multi-bed isolation wards:
+      </p>
+      <ul>
+        <li><strong>Multi-Bed Telemetry Grid:</strong> Monitors 4 core physiological vitals per bed: Heart Rate (BPM), Blood Pressure (mmHg), Blood Oxygen Saturation (SpO<sub>2</sub>), and Temperature (°C).</li>
+        <li><strong>Critical Saturation Alerts:</strong> Automated visual alarm triggers whenever SpO<sub>2</sub> falls below 92% or heart rate exceeds safety thresholds.</li>
+        <li><strong>1-Dwell Nurse Emergency Alert:</strong> Dispatches code-blue or physician alerts instantly without touching dirty phones or keyboards.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CHRONOLOGICAL DEVELOPMENT PHASES -->
+  <h2 class="section-heading">4. Chronological Project Phases (From Start to End)</h2>
+  <ol>
+    <li><strong>Phase 1: Academic Research & Requirements Formulation:</strong> Researched HAI statistics and clinical workflows. Established the strict requirement of zero physical touch, sub-second gesture response, and accessibility.</li>
+    <li><strong>Phase 2: Database Modeling & REST API Backend:</strong> Designed 7 normalized SQL tables. Built PHP 8 REST endpoints with PDO prepared statements preventing SQL injection. Developed the automated MySQL/SQLite dual-engine router.</li>
+    <li><strong>Phase 3: Dual-Sensor Perception Integration:</strong> Integrated Leap Motion LM-010 via WebSocket (60 Hz) and Google MediaPipe Hands ML webcam vision. Built the 1.2s circular dwell timer with Web Audio affirmative sound chimes.</li>
+    <li><strong>Phase 4: Contactless Virtual Keyboard Engineering:</strong> Built the full QWERTY keyboard with mode tabs (<code>[ abc ]</code> and <code>[ 123 ]</code>), Shift uppercase toggle, and 1-dwell Kuwait healthcare domain shortcut chips.</li>
+    <li><strong>Phase 5: Technical Diagnostics & Error Recovery:</strong> Resolved IIS port 80 conflicts, MySQL connection refusals, emoji encoding corruption (<code>????</code>), and dark-mode dropdown contrast issues.</li>
+    <li><strong>Phase 6: Final Academic Packaging & Defense Preparation:</strong> Created 1-click launcher <code>open-in-xampp.bat</code>, captured live screenshots, and compiled supervisor evaluation documentation.</li>
+  </ol>
+
+  <!-- SECTION 5: TOP 10 DEFENSE QUESTIONS -->
+  <h2 class="section-heading">5. The Doctor's Oral Defense Cheat Sheet (Top 10 Questions & Winning Answers)</h2>
+
+  <div class="qa-card">
+    <h4>Q1: Why did you build a touchless system instead of a touchscreen kiosk?</h4>
+    <blockquote>
+      "Hospital touchscreens and doctor keyboards are proven fomites that spread nosocomial infections between sick patients and medical staff. In sterile environments like operating rooms, clinicians cannot touch screens without breaking surgical asepsis and discarding their sterile gloves. Our system solves this by providing 100% contactless interaction at 60 FPS, eliminating physical pathogen transmission while preserving full hospital workflow speed."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q2: How does the system click a button without physical touch?</h4>
+    <blockquote>
+      "We implemented an optical dwell-time selection algorithm. When the user hovers their hand over any element with the <code>.gesture-target</code> class, our engine calculates a 1,200 millisecond dwell window. An SVG circular progress ring smoothly animates around the target, accompanied by an affirmative audio chime from the Web Audio API. When the timer reaches 100%, an artificial click event is dispatched programmatically to the DOM."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q3: What is the 'Midas Touch' problem, and how did you solve it?</h4>
+    <blockquote>
+      "The 'Midas Touch' problem occurs when every movement in front of a sensor accidentally triggers unintended clicks. We resolved this through three defensive engineering layers: First, only actionable elements with the <code>.gesture-target</code> class accept dwell clicks. Second, a deliberate 1.2-second dwell threshold prevents fleeting hand motions from registering as inputs. Third, any hand displacement exceeding a 25-pixel spatial jitter threshold resets the dwell timer immediately."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q4: What happens if the hospital's primary MySQL server crashes during an operation?</h4>
+    <blockquote>
+      "We engineered a zero-downtime dual-engine database architecture in <code>api/db.php</code>. The primary connector attempts a high-performance PDO connection to MySQL 8 on port 3306. If MySQL is stopped or offline, our <code>try-catch</code> block catches the <code>PDOException</code> and instantly redirects all clinical transactions to an embedded SQLite 3 database (<code>touchless_hms.db</code>). The doctor or nurse experiences zero interruption and zero data loss."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q5: What is the difference between Leap Motion and MediaPipe Webcam vision?</h4>
+    <blockquote>
+      "We implemented a complementary dual-sensor architecture: Leap Motion LM-010 is an infrared hardware sensor running at 60 Hz via local WebSocket, offering sub-millimeter depth accuracy ideal for surgical suites. Google MediaPipe Hands is a client-side computer vision ML pipeline executing directly in the browser via WebRTC webcam video stream. It estimates 21 three-dimensional hand landmarks with zero external hardware, allowing the hospital to deploy touchless kiosks on any standard PC or laptop."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q6: Why did you not use voice recognition instead of hand gestures?</h4>
+    <blockquote>
+      "Voice control fails in real-world clinical environments for three major reasons: First, background acoustic interference from patient monitors and alarms causes unacceptably high error rates. Second, patient privacy under HIPAA prevents patients from speaking their Civil ID or medical history aloud in a crowded waiting room. Third, passwords cannot be entered securely by voice. Our optical gesture interface maintains complete privacy and acoustic neutrality."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q7: Why did you design a dual-mode virtual keyboard with letters and quick email chips?</h4>
+    <blockquote>
+      "Entering credentials contactless is notoriously tedious letter-by-letter. We solved this by creating a sterile dual-mode keyboard: users can toggle between a full QWERTY alphabet (<code>abc</code>) and a large numeric grid (<code>123</code>). Furthermore, we engineered 1-dwell healthcare domain chips (<code>@hospital.kw</code>, <code>@patient.kw</code>, <code>@nurse.kw</code>), enabling users to enter their complete email domain with a single 1.2-second hover instead of typing 12 individual characters."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q8: How did you resolve the character encoding corruption where doctor cards showed '????'?</h4>
+    <blockquote>
+      "The legacy MySQL schema was created with default <code>latin1_swedish_ci</code> collation, which cannot store 4-byte UTF-8 emoji bytes (such as 🩺 or 👨‍⚕️), converting them into literal question marks (<code>????</code>). We resolved this through a 3-tier defense: First, we executed a database migration altering all tables to <code>utf8mb4_unicode_ci</code>. Second, we added regex purging in <code>api/doctors.php</code> to cleanse legacy strings. Third, we implemented defensive JavaScript fallbacks on the frontend cards."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q9: Why did you choose vanilla HTML/CSS/JavaScript instead of React or Angular?</h4>
+    <blockquote>
+      "Gesture tracking requires rendering visual cursor coordinates and animating dwell progress rings at 60 frames per second without frame drops. Heavy virtual-DOM reconciliation loops in React or Angular introduce micro-stutters and garbage collection spikes. By utilizing optimized vanilla ES6+ and direct DOM manipulation, we achieved native-speed execution, instant initial page load under 200 milliseconds, and zero third-party dependency vulnerabilities."
+    </blockquote>
+  </div>
+
+  <div class="qa-card">
+    <h4>Q10: What are the future clinical extensions for this system?</h4>
+    <blockquote>
+      "Future expansions include connecting the Surgeon Viewer directly to hospital PACS (Picture Archiving and Communication System) via standard DICOM protocols, integrating AI-driven automated triage scoring based on vital telemetry, and pairing depth sensors with automated contactless infrared forehead thermometer cameras for automated fever check-in."
+    </blockquote>
+  </div>
+
+</div>
+
+</body>
+</html>

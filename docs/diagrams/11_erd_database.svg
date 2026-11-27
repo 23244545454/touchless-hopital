@@ -489,7 +489,7 @@
     <path d="M 170 215 L 170 340" stroke="#334155" stroke-width="1.6" fill="none"/>
     <path d="M 162 330 L 170 340 L 178 330" fill="none" stroke="#334155" stroke-width="1.6"/>
 
-    <!-- Users to Doctors & Patients (1 to 1) -->
+    <!-- Users to Doctors &amp; Patients (1 to 1) -->
     <path d="M 400 230 C 400 280, 250 280, 250 340" stroke="#334155" stroke-width="1.6" fill="none"/>
     <line x1="395" y1="238" x2="405" y2="238" stroke="#334155" stroke-width="2"/>
 

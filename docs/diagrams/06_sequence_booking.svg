@@ -118,7 +118,7 @@
       <g>
         <line x1="420" y1="250" x2="600" y2="250" stroke="#0d9488" stroke-width="1.5"  marker-end="url(#arrow)"/>
         <rect x="400" y="236" width="220" height="15" rx="3" fill="#ffffff" fill-opacity="0.9"/>
-        <text x="510" y="247" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">3. Triggers selection chime & event</text>
+        <text x="510" y="247" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">3. Triggers selection chime &amp; event</text>
       </g>
     
       <g>
@@ -160,7 +160,7 @@
       <g>
         <line x1="910" y1="510" x2="770" y2="510" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
         <rect x="730" y="496" width="220" height="15" rx="3" fill="#ffffff" fill-opacity="0.9"/>
-        <text x="840" y="507" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">10. Commit row & return lastInsertId</text>
+        <text x="840" y="507" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">10. Commit row &amp; return lastInsertId</text>
       </g>
     
       <g>
@@ -172,6 +172,6 @@
       <g>
         <line x1="600" y1="590" x2="90" y2="590" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
         <rect x="235" y="576" width="220" height="15" rx="3" fill="#ffffff" fill-opacity="0.9"/>
-        <text x="345" y="587" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">12. Plays audio chime & updates upcoming timeline</text>
+        <text x="345" y="587" font-size="9.5" font-weight="600" fill="#1e293b" text-anchor="middle">12. Plays audio chime &amp; updates upcoming timeline</text>
       </g>
     </svg>

@@ -184,6 +184,27 @@
 .rx-field label { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
 .form-input { background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.85rem; font-family: var(--font-body); padding: 0.6rem 0.85rem; outline: none; width: 100%; transition: var(--transition); }
 .form-input:focus { border-color: var(--teal); background: rgba(0,212,170,0.05); }
+
+/* Select & Option dark styling (prevent white background/white text) */
+select.form-input,
+#rx-patient {
+  background-color: #0c1a2e !important;
+  color: #f0f6ff !important;
+  color-scheme: dark;
+  cursor: pointer;
+}
+select.form-input option,
+#rx-patient option {
+  background-color: #0c1a2e !important;
+  color: #f0f6ff !important;
+  padding: 0.55rem 0.85rem;
+}
+select.form-input option:hover,
+select.form-input option:checked,
+#rx-patient option:checked {
+  background-color: #00d4aa !important;
+  color: #030812 !important;
+}
 .rx-item { padding: 0.6rem 0; border-bottom: 1px solid var(--border-glass); font-size: 0.82rem; }
 .rx-item b { color: var(--text-primary); display: block; }
 .rx-item span { color: var(--text-muted); font-size: 0.75rem; }

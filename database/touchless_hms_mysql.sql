@@ -153,6 +153,8 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password_hash`, `role`, `phone
 (3, 'Dr. Khalid Al-Mutairi', 'khalid@hospital.kw', 'password123', 'doctor', '+965 99345678', '👨‍⚕️'),
 (4, 'Dr. Maryam Al-Sabah', 'maryam@hospital.kw', 'password123', 'doctor', '+965 99456789', '👩‍⚕️'),
 (5, 'Dr. Faisal Al-Enezi', 'faisal@hospital.kw', 'password123', 'doctor', '+965 99567890', '👨‍⚕️'),
+(15, 'Dr. Huda Al-Sabah', 'huda@hospital.kw', 'password123', 'doctor', '+965 99443322', '👩‍⚕️'),
+(16, 'Dr. Nasser Al-Kandari', 'nasser@hospital.kw', 'password123', 'doctor', '+965 99554433', '👨‍⚕️'),
 (6, 'Sarah Al-Mansouri', 'sarah@patient.kw', 'password123', 'patient', '+965 99678901', '👤'),
 (7, 'Bader Al-Otaibi', 'bader@patient.kw', 'password123', 'patient', '+965 99789012', '👤'),
 (8, 'Noura Al-Kandari', 'noura@patient.kw', 'password123', 'patient', '+965 99890123', '👤'),
@@ -165,7 +167,9 @@ INSERT INTO `doctors` (`id`, `user_id`, `department_id`, `specialization`, `room
 (2, 2, 2, 'Consultant Neurologist', 'Clinic 405', 'Specialist in epilepsy, migraine disorders, and cognitive neuro-diagnostics.', 'Sun,Tue,Thu', 40.00, 4.88),
 (3, 3, 4, 'Orthopedic & Spine Surgeon', 'Clinic 112', 'Fellowship in arthroscopic surgery, joint replacement, and sports medicine.', 'Mon,Wed,Thu', 35.00, 4.92),
 (4, 4, 3, 'Consultant Pediatrician', 'Clinic 208', 'Dedicated to neonatal care, childhood developmental health, and immunizations.', 'Sun,Mon,Tue,Wed', 25.00, 4.97),
-(5, 5, 5, 'Internal Medicine Specialist', 'Clinic 214', 'Expert in hypertension, diabetes management, and preventive adult healthcare.', 'Sun,Mon,Tue,Wed,Thu', 30.00, 4.85);
+(5, 5, 5, 'Internal Medicine Specialist', 'Clinic 214', 'Expert in hypertension, diabetes management, and preventive adult healthcare.', 'Sun,Mon,Tue,Wed,Thu', 30.00, 4.85),
+(6, 15, 1, 'Consultant Interventional Cardiologist', 'Clinic 304', 'Fellowship in coronary angioplasty, heart failure, and preventative cardiovascular health.', 'Sun,Mon,Tue,Wed,Thu', 35.00, 4.93),
+(7, 16, 5, 'Consultant Cardiothoracic & Internal Medicine', 'Clinic 218', 'Expert in chronic cardiovascular conditions, hypertension, and internal medicine.', 'Sun,Mon,Tue,Wed,Thu', 30.00, 4.89);
 
 -- Patients Profiles
 INSERT INTO `patients` (`id`, `user_id`, `civil_id`, `date_of_birth`, `gender`, `blood_type`, `emergency_contact`, `medical_history`) VALUES

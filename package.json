@@ -1,0 +1,29 @@
+{
+  "name": "touchless-hospital-managment",
+  "version": "1.0.0",
+  "description": "> **Graduate Capstone Project — Kuwait University (2026)**   > **Author:** Dana Alghareb   > **Live Demo:** [https://23244545454.github.io/touchless-hopital/](https://23244545454.github.io/touchless-hopital/)",
+  "main": "live-db-watcher.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/23244545454/touchless-hopital.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/23244545454/touchless-hopital/issues"
+  },
+  "homepage": "https://github.com/23244545454/touchless-hopital#readme",
+  "dependencies": {
+    "docx": "^9.15.4",
+    "pptxgenjs": "^4.0.1"
+  }
+}

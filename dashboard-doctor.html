@@ -76,8 +76,16 @@
         <div class="dtb-dept badge badge-teal">❤️ Cardiology</div>
       </div>
       <div class="dtb-right">
-        <div class="gesture-mode-pill" id="gesture-pill">
+        <div class="gesture-mode-pill gesture-target" id="gesture-pill" title="Toggle Touchless Gesture / Manual Mouse mode">
           <span class="gm-dot"></span> Gesture Mode: <strong id="gm-status">ON</strong>
+        </div>
+        <div class="mode-toggle-group" role="group" aria-label="Control Mode">
+          <button type="button" class="mode-toggle-btn active gesture-target" id="btn-mode-touchless" data-mode="touchless" title="Enable Touchless Gesture Control">
+            ✋ Touchless
+          </button>
+          <button type="button" class="mode-toggle-btn gesture-target" id="btn-mode-manual" data-mode="manual" title="Enable Standard Mouse Control">
+            🖱️ Manual
+          </button>
         </div>
         <div class="dtb-clock" id="dtb-clock">--:--</div>
         <button class="dtb-notif gesture-target" aria-label="Notifications">🔔<span class="notif-badge">2</span></button>
@@ -141,8 +149,8 @@
           <div class="rx-form glass-card">
             <h3>Write New Prescription</h3>
             <div class="rx-field"><label>Patient</label>
-              <select class="form-input" id="rx-patient">
-                <option value="">— Select patient —</option>
+              <select class="form-input" id="rx-patient" style="background-color:#0c1a2e;color:#f0f6ff;color-scheme:dark;">
+                <option value="" style="background-color:#0c1a2e;color:#94a3b8;">— Select patient —</option>
               </select>
             </div>
             <div class="rx-field"><label>Medication</label>

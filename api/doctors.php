@@ -49,6 +49,26 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $doctors = $stmt->fetchAll();
 
+// Clean up any corrupted encoding or stray question marks from icons/titles
+foreach ($doctors as &$d) {
+    if (!empty($d['full_name'])) {
+        $d['full_name'] = trim(preg_replace('/\?+/u', '', $d['full_name']));
+    }
+    if (!empty($d['specialization'])) {
+        $d['specialization'] = trim(preg_replace('/\?+/u', '', $d['specialization']));
+    }
+    if (!empty($d['department_name'])) {
+        $d['department_name'] = trim(preg_replace('/\?+/u', '', $d['department_name']));
+    }
+    if (empty($d['avatar']) || strpos($d['avatar'], '?') !== false) {
+        $d['avatar'] = '👨‍⚕️';
+    }
+    if (empty($d['department_icon']) || strpos($d['department_icon'], '?') !== false) {
+        $d['department_icon'] = '🏥';
+    }
+}
+unset($d);
+
 if ($docId > 0) {
     if (empty($doctors)) {
         sendResponse(404, ['error' => 'Doctor not found']);

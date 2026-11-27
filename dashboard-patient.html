@@ -9,17 +9,41 @@
 </head>
 <body class="portal-body">
 
+<!-- Floating Gesture Cursor -->
+<div id="gesture-cursor" aria-hidden="true">
+  <div class="gc-ring"></div>
+  <div class="gc-dot"></div>
+  <svg class="gc-progress" viewBox="0 0 60 60">
+    <circle class="gc-track" cx="30" cy="30" r="26"/>
+    <circle class="gc-fill"  cx="30" cy="30" r="26" id="gc-fill-el"/>
+  </svg>
+</div>
+
+<!-- Gesture Toast -->
+<div id="gesture-toast" aria-live="polite"></div>
+
 <div class="portal-layout">
   <!-- Top Bar -->
   <header class="portal-topbar">
-    <a href="index.html" class="ptb-logo">
+    <a href="index.html" class="ptb-logo gesture-target">
       <div class="logo-icon">🏥</div>
       Touchless<span>HMS</span>
     </a>
     <div class="ptb-right">
+      <div class="gesture-mode-pill gesture-target" id="gesture-pill" style="cursor:pointer;" title="Toggle Touchless Gesture / Manual Mouse mode">
+        <span class="gm-dot"></span> Gesture Mode: <strong id="gm-status">ON</strong>
+      </div>
+      <div class="mode-toggle-group" role="group" aria-label="Control Mode">
+        <button type="button" class="mode-toggle-btn active gesture-target" id="btn-mode-touchless" data-mode="touchless" title="Enable Touchless Gesture Control">
+          ✋ Touchless
+        </button>
+        <button type="button" class="mode-toggle-btn gesture-target" id="btn-mode-manual" data-mode="manual" title="Enable Standard Mouse Control">
+          🖱️ Manual
+        </button>
+      </div>
       <div class="ptb-clock" id="ptb-clock">--:--</div>
       <div class="ptb-user" id="ptb-user-name">Sarah Al-Mansouri</div>
-      <a href="login.html" class="ptb-logout" id="logout-btn" title="Logout">⏻ Logout</a>
+      <a href="login.html" class="ptb-logout gesture-target" id="logout-btn" title="Logout">⏻ Logout</a>
     </div>
   </header>
 
@@ -181,6 +205,41 @@
               📅 Confirm & Book Appointment
             </button>
           </div>
+
+          <!-- Schedule Collision Warning & Smart Specialist Recommendation Card -->
+          <div class="bf-full conflict-card" id="conflict-card" style="display:none;">
+            <div class="conflict-header">
+              <div class="conflict-icon">⚠️</div>
+              <div>
+                <div class="conflict-title" id="conflict-title">Doctor Already Scheduled at This Time</div>
+                <div class="conflict-desc" id="conflict-desc">
+                  This specialist already has a booked appointment at the selected time. Please review the recommendations below.
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommended Free Doctors for Patient's Medical Condition -->
+            <div class="recommendation-section" id="rec-section">
+              <div class="rec-title">
+                <span>🩺</span>
+                <span id="rec-headline">Recommended Available Specialists for Your Condition:</span>
+              </div>
+              <div class="rec-doctors-list" id="rec-doctors-list">
+                <!-- Dynamically loaded -->
+              </div>
+            </div>
+
+            <!-- Alternative Free Time Slots for Current Doctor -->
+            <div class="alt-slots-section" id="alt-slots-section">
+              <div class="alt-slots-title">
+                <span>🕒</span>
+                <span id="alt-slots-headline">Or choose an available time slot for this doctor today:</span>
+              </div>
+              <div class="alt-slots-chips" id="alt-slots-chips">
+                <!-- Dynamically loaded -->
+              </div>
+            </div>
+          </div>
         </form>
       </div>
 
@@ -245,6 +304,90 @@
 <script>
 (function() {
   'use strict';
+
+  /* ── Gesture Mode & Dwell Cursor (Synced with login & doctor) ── */
+  let gestureOn = sessionStorage.getItem('hms_control_mode') !== 'manual';
+  const cursor = document.getElementById('gesture-cursor');
+  const gcFill = document.getElementById('gc-fill-el');
+  const gmStatus = document.getElementById('gm-status');
+  const toast = document.getElementById('gesture-toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('visible'); }, 2200);
+  }
+
+  const btnPatTouchless = document.getElementById('btn-mode-touchless');
+  const btnPatManual    = document.getElementById('btn-mode-manual');
+  const gesturePill     = document.getElementById('gesture-pill');
+
+  function updatePatModeUI(mode, userInitiated = false) {
+    gestureOn = (mode === 'touchless');
+    sessionStorage.setItem('hms_control_mode', mode);
+
+    if (gestureOn) {
+      document.body.classList.remove('manual-active');
+      if (btnPatTouchless) btnPatTouchless.classList.add('active');
+      if (btnPatManual) btnPatManual.classList.remove('active');
+      if (cursor) cursor.style.display = 'block';
+      if (gmStatus) gmStatus.textContent = 'ON';
+      if (userInitiated) showToast('✋ Touchless Gesture Mode Enabled');
+    } else {
+      document.body.classList.add('manual-active');
+      cancelDwell();
+      if (btnPatManual) btnPatManual.classList.add('active');
+      if (btnPatTouchless) btnPatTouchless.classList.remove('active');
+      if (cursor) cursor.style.display = 'none';
+      if (gmStatus) gmStatus.textContent = 'OFF';
+      if (userInitiated) showToast('🖱️ Manual Mouse Mode Active');
+    }
+  }
+
+  updatePatModeUI(sessionStorage.getItem('hms_control_mode') || 'touchless', false);
+
+  if (btnPatTouchless) {
+    btnPatTouchless.addEventListener('click', () => updatePatModeUI('touchless', true));
+  }
+  if (btnPatManual) {
+    btnPatManual.addEventListener('click', () => updatePatModeUI('manual', true));
+  }
+  if (gesturePill) {
+    gesturePill.addEventListener('click', () => {
+      updatePatModeUI(gestureOn ? 'manual' : 'touchless', true);
+    });
+  }
+
+  let dwellTimer = null, dwellTarget = null;
+  const DWELL_MS = 1200, CIRCUMFERENCE = 163;
+  function startDwell(el) {
+    cancelDwell(); dwellTarget = el; let elapsed = 0;
+    dwellTimer = setInterval(() => {
+      elapsed += 30;
+      if (gcFill) gcFill.style.strokeDashoffset = CIRCUMFERENCE * (1 - Math.min(1, elapsed / DWELL_MS));
+      if (elapsed >= DWELL_MS) {
+        cancelDwell();
+        el.click();
+      }
+    }, 30);
+  }
+  function cancelDwell() {
+    clearInterval(dwellTimer); dwellTimer = null; dwellTarget = null;
+    if (gcFill) gcFill.style.strokeDashoffset = CIRCUMFERENCE;
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if (!gestureOn) return;
+    if (cursor) { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const target = el && el.closest('.gesture-target');
+    if (target && target !== dwellTarget) startDwell(target);
+    else if (!target && dwellTarget) cancelDwell();
+  });
+  document.addEventListener('mouseleave', cancelDwell);
 
   // ── Session & User Info ──
   let currentUser = null;
@@ -313,7 +456,8 @@
         const btn = document.createElement('button');
         btn.className = 'dept-pill gesture-target';
         btn.dataset.dept = dept.id;
-        btn.textContent = `${dept.icon} ${dept.name}`;
+        const iconClean = (!dept.icon || dept.icon.includes('?')) ? '🏥' : dept.icon;
+        btn.textContent = `${iconClean} ${dept.name}`;
         btn.addEventListener('click', () => {
           document.querySelectorAll('.dept-pill').forEach(p => p.classList.remove('active'));
           btn.classList.add('active');
@@ -355,17 +499,22 @@
 
       container.innerHTML = '';
       data.doctors.forEach(doc => {
+        const cleanAvatar = (!doc.avatar || doc.avatar.includes('?')) ? '👨‍⚕️' : doc.avatar;
+        const cleanDeptIcon = (!doc.department_icon || doc.department_icon.includes('?')) ? '🏥' : doc.department_icon;
+        const cleanSpec = (doc.specialization || '').replace(/\?+/g, '').trim();
+        const cleanDeptName = (doc.department_name || '').replace(/\?+/g, '').trim();
+        const cleanDocName = (doc.full_name || '').replace(/\?+/g, '').trim();
         const card = document.createElement('div');
         card.className = 'doctor-card gesture-target';
         card.dataset.docId = doc.id;
         card.dataset.deptId = doc.department_id;
         card.innerHTML = `
           <div class="dc-top">
-            <div class="dc-avatar">${doc.avatar || '👨‍⚕️'}</div>
+            <div class="dc-avatar" title="${cleanDocName}">${cleanAvatar}</div>
             <div>
-              <div class="dc-name">${doc.full_name}</div>
-              <div class="dc-spec">${doc.specialization}</div>
-              <span class="dc-dept-badge">${doc.department_icon} ${doc.department_name} · ${doc.department_floor}</span>
+              <div class="dc-name">${cleanDocName}</div>
+              <div class="dc-spec">${cleanSpec}</div>
+              <span class="dc-dept-badge">${cleanDeptIcon} ${cleanDeptName} · ${doc.department_floor}</span>
             </div>
           </div>
           <div class="dc-info">
@@ -408,13 +557,24 @@
 
     document.getElementById('book-doctor-id').value = doc.id;
     document.getElementById('book-dept-id').value = doc.department_id;
-    document.getElementById('bp-doc-name').textContent = `${doc.full_name} — ${doc.specialization} (${doc.department_name}, ${doc.room_number})`;
+    const docName = (doc.full_name || '').replace(/\?+/g, '').trim();
+    const docSpec = (doc.specialization || '').replace(/\?+/g, '').trim();
+    const docDept = (doc.department_name || '').replace(/\?+/g, '').trim();
+    document.getElementById('bp-doc-name').textContent = `${docName} — ${docSpec} (${docDept}, ${doc.room_number})`;
+
+    // Hide any previous conflict card
+    const conflictCard = document.getElementById('conflict-card');
+    if (conflictCard) conflictCard.style.display = 'none';
 
     // Set default date to tomorrow
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    document.getElementById('book-date').value = tomorrow.toISOString().split('T')[0];
+    const dateStr = tomorrow.toISOString().split('T')[0];
+    document.getElementById('book-date').value = dateStr;
     document.getElementById('book-date').min = new Date().toISOString().split('T')[0];
+
+    // Check availability for this doctor on this date
+    checkSlotAvailability(doc.id, dateStr);
 
     const panel = document.getElementById('booking-panel');
     panel.style.display = 'block';
@@ -423,6 +583,19 @@
 
   document.getElementById('bp-close-btn').addEventListener('click', () => {
     document.getElementById('booking-panel').style.display = 'none';
+    const conflictCard = document.getElementById('conflict-card');
+    if (conflictCard) conflictCard.style.display = 'none';
+  });
+
+  // Date change listener to check slot availability
+  document.getElementById('book-date').addEventListener('change', (e) => {
+    const docId = parseInt(document.getElementById('book-doctor-id').value);
+    const date = e.target.value;
+    const conflictCard = document.getElementById('conflict-card');
+    if (conflictCard) conflictCard.style.display = 'none';
+    if (docId && date) {
+      checkSlotAvailability(docId, date);
+    }
   });
 
   // Time slot buttons
@@ -431,8 +604,165 @@
       document.querySelectorAll('.time-slot-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('book-time').value = btn.dataset.time;
+
+      const conflictCard = document.getElementById('conflict-card');
+      if (conflictCard) conflictCard.style.display = 'none';
     });
   });
+
+  // Check which slots are already booked for this doctor
+  async function checkSlotAvailability(doctorId, date) {
+    if (!doctorId || !date) return;
+    try {
+      const fetcher = (window.HMS_API && window.HMS_API.fetch) ? window.HMS_API.fetch : fetch;
+      const res = await fetcher(`api/appointments.php?check_doctor_id=${doctorId}&date=${encodeURIComponent(date)}`);
+      const data = await res.json();
+      if (!data.success || !data.bookedSlots) return;
+
+      const bookedSlots = data.bookedSlots;
+      document.querySelectorAll('.time-slot-btn').forEach(btn => {
+        const time = btn.dataset.time;
+        const isBooked = bookedSlots.includes(time);
+        btn.classList.toggle('booked', isBooked);
+        if (isBooked) {
+          btn.title = '⚠️ Doctor is already booked at this time';
+        } else {
+          btn.title = 'Available time slot';
+        }
+      });
+    } catch(err) {
+      console.warn('Could not check slot availability:', err);
+    }
+  }
+
+  // Render collision warning and smart doctor recommendation
+  function renderConflictRecommendations(data) {
+    const card = document.getElementById('conflict-card');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    document.getElementById('conflict-title').textContent = `⚠️ Schedule Conflict: Dr. ${data.doctorName} is Already Booked`;
+    document.getElementById('conflict-desc').innerHTML = `
+      <strong>${data.doctorName}</strong> (${data.specialization}) already has a confirmed patient appointment on <strong>${data.requestedDate}</strong> at <strong>${data.requestedTime}</strong>.<br>
+      To treat your medical condition without delay, our clinical scheduling engine has found available specialists in <strong>${data.departmentName}</strong>:
+    `;
+
+    // 1. Recommended Doctors
+    const recContainer = document.getElementById('rec-doctors-list');
+    recContainer.innerHTML = '';
+    const headline = document.getElementById('rec-headline');
+    headline.textContent = `Recommended Available Specialists for Your Condition (${data.departmentName}):`;
+
+    if (data.recommendedDoctors && data.recommendedDoctors.length > 0) {
+      data.recommendedDoctors.forEach(doc => {
+        const item = document.createElement('div');
+        item.className = 'rec-doc-card gesture-target';
+        item.innerHTML = `
+          <div class="rec-doc-top">
+            <div class="rec-doc-avatar">${doc.avatar || '👨‍⚕️'}</div>
+            <div>
+              <div class="rec-doc-name">${doc.full_name}</div>
+              <div class="rec-doc-spec">${doc.specialization}</div>
+            </div>
+          </div>
+          <div class="rec-doc-meta">
+            📍 ${doc.department_name} · ${doc.room_number || 'Clinic'} (${doc.department_floor || 'Main'})<br>
+            ⭐ Rating: <b>${doc.rating} / 5.0</b> · Fee: <b>${doc.consultation_fee} KWD</b><br>
+            <span style="color:#34d399;font-weight:700;">🟢 Free at ${data.requestedTime}</span>
+          </div>
+          <button type="button" class="btn-pick-rec gesture-target">
+            👉 Switch to ${doc.full_name.split(' ')[1] || 'Doctor'} & Book at ${data.requestedTime}
+          </button>
+        `;
+
+        item.querySelector('.btn-pick-rec').addEventListener('click', async () => {
+          await bookAlternativeDoctor(doc, data.requestedDate, data.requestedTime);
+        });
+
+        recContainer.appendChild(item);
+      });
+    } else {
+      recContainer.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);padding:0.75rem;">No other specialists in this department are currently free at ${data.requestedTime}. Please select one of the available alternative time slots below.</div>`;
+    }
+
+    // 2. Alternative Slots for Current Doctor
+    const chipsContainer = document.getElementById('alt-slots-chips');
+    chipsContainer.innerHTML = '';
+    const slotsSection = document.getElementById('alt-slots-section');
+
+    if (data.alternativeSlots && data.alternativeSlots.length > 0) {
+      slotsSection.style.display = 'block';
+      document.getElementById('alt-slots-headline').textContent = `Or choose an available time slot for Dr. ${data.doctorName} on this day:`;
+      data.alternativeSlots.forEach(slot => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'alt-slot-chip gesture-target';
+        chip.textContent = `⏰ ${slot}`;
+        chip.addEventListener('click', () => {
+          // Switch active slot
+          document.querySelectorAll('.time-slot-btn').forEach(b => {
+            const match = b.dataset.time === slot;
+            b.classList.toggle('active', match);
+          });
+          document.getElementById('book-time').value = slot;
+          card.style.display = 'none';
+        });
+        chipsContainer.appendChild(chip);
+      });
+    } else {
+      slotsSection.style.display = 'none';
+    }
+  }
+
+  // 1-Click book alternative recommended specialist
+  async function bookAlternativeDoctor(doc, date, time) {
+    const reason = document.getElementById('book-reason').value.trim() || 'Specialist consultation for recorded symptoms';
+    const notes = document.getElementById('book-notes').value.trim();
+
+    const submitBtn = document.getElementById('btn-submit-booking');
+    submitBtn.disabled = true;
+    submitBtn.textContent = `Booking with ${doc.full_name}…`;
+
+    try {
+      const fetcher = (window.HMS_API && window.HMS_API.fetch) ? window.HMS_API.fetch : fetch;
+      const res = await fetcher('api/appointments.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientId,
+          doctorId: doc.id,
+          departmentId: doc.department_id,
+          appointmentDate: date,
+          appointmentTime: time,
+          reason,
+          notes
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'Failed to book recommended doctor.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📅 Confirm & Book Appointment';
+        return;
+      }
+
+      alert(`✅ Appointment Confirmed with Recommended Specialist!\n\nDoctor: ${doc.full_name}\nSpecialty: ${doc.specialization}\nDate: ${date} at ${time}\nLocation: ${doc.room_number} (${doc.department_name})\n\nSaved to hospital database!`);
+      document.getElementById('booking-panel').style.display = 'none';
+      document.getElementById('conflict-card').style.display = 'none';
+      document.getElementById('book-reason').value = '';
+      document.getElementById('book-notes').value = '';
+      submitBtn.disabled = false;
+      submitBtn.textContent = '📅 Confirm & Book Appointment';
+
+      loadAppointments();
+    } catch (err) {
+      console.error('Error booking alternative:', err);
+      alert('Error booking recommended doctor.');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '📅 Confirm & Book Appointment';
+    }
+  }
 
   // ── 4. Submit Appointment Booking ──
   document.getElementById('appointment-form').addEventListener('submit', async (e) => {
@@ -452,7 +782,7 @@
 
     const submitBtn = document.getElementById('btn-submit-booking');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Booking in Database…';
+    submitBtn.textContent = 'Checking Schedule…';
 
     try {
       const fetcher = (window.HMS_API && window.HMS_API.fetch) ? window.HMS_API.fetch : fetch;
@@ -472,6 +802,14 @@
 
       const data = await res.json();
 
+      // Check if double-booking conflict was caught by recommendation engine
+      if (data.conflict) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📅 Confirm & Book Appointment';
+        renderConflictRecommendations(data);
+        return;
+      }
+
       if (!res.ok || !data.success) {
         alert(data.error || 'Failed to book appointment.');
         submitBtn.disabled = false;
@@ -482,6 +820,7 @@
       // Success!
       alert(`✅ Appointment Confirmed!\nYour appointment with the specialist on ${appointmentDate} at ${appointmentTime} has been saved to the database.`);
       document.getElementById('booking-panel').style.display = 'none';
+      document.getElementById('conflict-card').style.display = 'none';
       document.getElementById('book-reason').value = '';
       document.getElementById('book-notes').value = '';
       submitBtn.disabled = false;

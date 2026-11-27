@@ -63,7 +63,7 @@
   
       <g filter="url(#soft-shadow)">
         <rect x="360" y="120" width="200" height="44" rx="14" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
-        <text x="460" y="146" font-size="11" font-weight="600" fill="#0f766e" text-anchor="middle"><tspan x="460" dy="-6">Patient Approaches Kiosk</tspan><tspan x="460" dy="13">& Displays Hands</tspan></text>
+        <text x="460" y="146" font-size="11" font-weight="600" fill="#0f766e" text-anchor="middle"><tspan x="460" dy="-6">Patient Approaches Kiosk</tspan><tspan x="460" dy="13">&amp; Displays Hands</tspan></text>
       </g>
     
       <g transform="translate(460, 205)">

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Database Inspector — Touchless HMS</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --card-bg: rgba(13, 25, 48, 0.75);
+      --border-color: rgba(56, 189, 248, 0.2);
+      --teal-glow: #0ea5e9;
+      --accent-green: #10b981;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    body {
+      background: radial-gradient(circle at top right, #0f2744 0%, #060b14 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 1.25rem;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .db-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.25rem;
+    }
+    .db-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .db-badge {
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      backdrop-filter: blur(8px);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1.2;
+    }
+    .stat-lbl {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(14, 165, 233, 0.2);
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.7rem;
+    }
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      color: #fff;
+      font-size: 0.85rem;
+      flex: 1;
+      max-width: 320px;
+    }
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.95);
+      color: #38bdf8;
+      padding: 0.75rem 0.9rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    tr:hover td {
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .row-highlight {
+      animation: flashRow 2.5s ease-out;
+    }
+    @keyframes flashRow {
+      0% { background: rgba(16, 185, 129, 0.4); }
+      100% { background: transparent; }
+    }
+    .tag {
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .tag-scheduled { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .tag-confirmed { background: rgba(16, 185, 129, 0.2); color: #86efac; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .tag-completed { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .tag-patient { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; }
+    .tag-doctor { background: rgba(16, 185, 129, 0.18); color: #86efac; }
+    .tag-nurse { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+
+    /* SQL Console Box */
+    .sql-console {
+      margin-top: 1.25rem;
+      background: rgba(11, 19, 36, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .sql-input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .sql-input {
+      flex: 1;
+      background: #060b14;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: Consolas, monospace;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.85rem;
+    }
+    .btn-exec {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .btn-exec:hover {
+      background: #0369a1;
+    }
+    .sql-preset-chips {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .sql-chip {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: monospace;
+    }
+    .sql-chip:hover {
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="db-header">
+    <div class="db-title-wrap">
+      <div style="font-size:1.6rem;">🗄️</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <h2 style="margin:0;font-size:1.15rem;font-weight:700;">SQLite Relational Database Inspector</h2>
+          <span class="db-badge">touchless_hms.db</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">
+          Kuwait University / AUM Graduation Capstone 2026 · Author: <strong>Dana Alghareb</strong>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="live-indicator">
+        <span class="pulse-dot"></span>
+        <span id="sync-text">LIVE SYNC ACTIVE (1.5s)</span>
+      </div>
+      <button onclick="refreshCurrentTable(true)" class="tab-btn" style="padding:0.4rem 0.75rem;">
+        🔄 Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Database Real-Time Counter Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-appointments">-</div>
+      <div class="stat-lbl">Appointments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-users">-</div>
+      <div class="stat-lbl">Users (RBAC)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-patients">-</div>
+      <div class="stat-lbl">Patients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-doctors">-</div>
+      <div class="stat-lbl">Doctors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-prescriptions">-</div>
+      <div class="stat-lbl">Prescriptions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-departments">-</div>
+      <div class="stat-lbl">Departments</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTable('appointments')">
+      📅 <span>appointments</span> <span class="tab-badge" id="badge-appointments">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTable('users')">
+      👥 <span>users</span> <span class="tab-badge" id="badge-users">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTable('doctors')">
+      👨‍⚕️ <span>doctors</span> <span class="tab-badge" id="badge-doctors">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTable('patients')">
+      🧑 <span>patients</span> <span class="tab-badge" id="badge-patients">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTable('prescriptions')">
+      💊 <span>prescriptions</span> <span class="tab-badge" id="badge-prescriptions">0</span>
+    </button>
+    <button class="tab-btn" onclick="switchTable('vitals')">
+      📈 <span>vitals</span>
+    </button>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-row">
+    <input type="text" id="table-search" class="search-box" placeholder="Filter rows across all columns…" onkeyup="filterRows()" />
+    <div style="font-size:0.8rem;color:var(--text-muted);" id="row-info">
+      Showing table: <strong id="current-table-name" style="color:#38bdf8;">appointments</strong> (<span id="current-count">0</span> rows)
+    </div>
+  </div>
+
+  <!-- Table Viewport -->
+  <div class="table-container">
+    <table id="data-table">
+      <thead><tr id="table-head"></tr></thead>
+      <tbody id="table-body">
+        <tr><td colspan="10" style="text-align:center;padding:2rem;">Connecting to database server…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Interactive SQL Query Console -->
+  <div class="sql-console">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+      <span style="font-size:0.8rem;font-weight:700;color:#38bdf8;">⚡ Live SQL Console (Direct SELECT Execution)</span>
+      <span style="font-size:0.72rem;color:var(--text-muted);">ANSI SQL / SQLite Engine</span>
+    </div>
+    <div class="sql-input-row">
+      <input type="text" id="sql-query-input" class="sql-input" value="SELECT a.id, pu.full_name as patient, du.full_name as doctor, a.appointment_date, a.appointment_time, a.status FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users pu ON p.user_id = pu.id JOIN doctors d ON a.doctor_id = d.id JOIN users du ON d.user_id = du.id ORDER BY a.id DESC;" />
+      <button class="btn-exec" onclick="runCustomSql()">Run SQL</button>
+    </div>
+    <div class="sql-preset-chips">
+      <span style="font-size:0.72rem;color:var(--text-muted);align-self:center;">Presets:</span>
+      <button class="sql-chip" onclick="setSql('SELECT * FROM appointments ORDER BY id DESC;')">Latest Appointments</button>
+      <button class="sql-chip" onclick="setSql('SELECT id, full_name, email, role, phone FROM users ORDER BY id ASC;')">All Users & Roles</button>
+      <button class="sql-chip" onclick="setSql('SELECT d.id, u.full_name, dep.name as department, d.room_number, d.rating FROM doctors d JOIN users u ON d.user_id = u.id JOIN departments dep ON d.department_id = dep.id;')">Doctors Joined</button>
+      <button class="sql-chip" onclick="setSql('SELECT pr.id, pu.full_name as patient, du.full_name as doctor, pr.medication_name, pr.dosage FROM prescriptions pr JOIN patients pt ON pr.patient_id = pt.id JOIN users pu ON pt.user_id = pu.id JOIN doctors doc ON pr.doctor_id = doc.id JOIN users du ON doc.user_id = du.id;')">Prescriptions Joined</button>
+    </div>
+  </div>
+
+  <script>
+    let currentTable = 'appointments';
+    let prevDataLengths = {};
+    let isFetching = false;
+
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/database/stats');
+        const data = await res.json();
+        if (data.success && data.stats) {
+          const s = data.stats;
+          document.getElementById('stat-appointments').textContent = s.appointments || 0;
+          document.getElementById('stat-users').textContent = s.users || 0;
+          document.getElementById('stat-patients').textContent = s.patients || 0;
+          document.getElementById('stat-doctors').textContent = s.doctors || 0;
+          document.getElementById('stat-prescriptions').textContent = s.prescriptions || 0;
+          document.getElementById('stat-departments').textContent = s.departments || 0;
+
+          document.getElementById('badge-appointments').textContent = s.appointments || 0;
+          document.getElementById('badge-users').textContent = s.users || 0;
+          document.getElementById('badge-doctors').textContent = s.doctors || 0;
+          document.getElementById('badge-patients').textContent = s.patients || 0;
+          document.getElementById('badge-prescriptions').textContent = s.prescriptions || 0;
+        }
+      } catch (err) {
+        console.warn('Could not fetch stats', err);
+      }
+    }
+
+    async function switchTable(tableName) {
+      currentTable = tableName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(tableName));
+      });
+      document.getElementById('current-table-name').textContent = tableName;
+      await refreshCurrentTable(true);
+    }
+
+    async function refreshCurrentTable(manual = false) {
+      if (isFetching && !manual) return;
+      isFetching = true;
+
+      try {
+        let endpoint = `/api/${currentTable}`;
+        if (currentTable === 'vitals') endpoint = '/api/vitals?patient_id=1';
+        
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        
+        let rows = [];
+        if (data.appointments) rows = data.appointments;
+        else if (data.users) rows = data.users;
+        else if (data.doctors) rows = data.doctors;
+        else if (data.patients) rows = data.patients;
+        else if (data.prescriptions) rows = data.prescriptions;
+        else if (data.vitals) rows = data.vitals;
+
+        renderTable(rows, currentTable);
+      } catch (err) {
+        console.error('Error refreshing table:', err);
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    function renderTable(rows, tableName) {
+      const thead = document.getElementById('table-head');
+      const tbody = document.getElementById('table-body');
+      document.getElementById('current-count').textContent = rows.length;
+
+      if (!rows || rows.length === 0) {
+        thead.innerHTML = '<th>Status</th>';
+        tbody.innerHTML = '<tr><td style="text-align:center;padding:1.5rem;color:var(--text-muted);">No records found in this table.</td></tr>';
+        return;
+      }
+
+      // Check if a new record was inserted
+      const prevLen = prevDataLengths[tableName] || rows.length;
+      const hasNew = rows.length > prevLen;
+      prevDataLengths[tableName] = rows.length;
+
+      // Generate column headers
+      const cols = Object.keys(rows[0]);
+      thead.innerHTML = cols.map(c => `<th>${c.toUpperCase()}</th>`).join('');
+
+      // Generate rows
+      tbody.innerHTML = rows.map((r, idx) => {
+        const isNewRow = hasNew && idx === 0; // Most recent inserted
+        const cells = cols.map(c => {
+          let val = r[c];
+          if (val === null || val === undefined) return '<span style="color:#64748b;">NULL</span>';
+          if (c === 'status') {
+            return `<span class="tag tag-${val.toLowerCase()}">${val}</span>`;
+          }
+          if (c === 'role') {
+            return `<span class="tag tag-${val.toLowerCase()}">${val}</span>`;
+          }
+          return val;
+        }).join('');
+        return `<tr class="${isNewRow ? 'row-highlight' : ''}">${cells}</tr>`;
+      }).join('');
+    }
+
+    function filterRows() {
+      const q = document.getElementById('table-search').value.toLowerCase();
+      const trs = document.querySelectorAll('#table-body tr');
+      trs.forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    function setSql(q) {
+      document.getElementById('sql-query-input').value = q;
+      runCustomSql();
+    }
+
+    async function runCustomSql() {
+      const sql = document.getElementById('sql-query-input').value.trim();
+      if (!sql) return;
+
+      try {
+        const res = await fetch('/api/database/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql })
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('current-table-name').textContent = 'Custom SQL Query';
+          renderTable(data.rows, 'custom');
+        } else {
+          alert('SQL Error: ' + (data.error || 'Query failed'));
+        }
+      } catch (err) {
+        alert('Network or server error while running query');
+      }
+    }
+
+    // Auto-refresh loop
+    fetchStats();
+    refreshCurrentTable();
+    setInterval(() => {
+      fetchStats();
+      refreshCurrentTable();
+    }, 1500);
+  </script>
+</body>
+</html>
+

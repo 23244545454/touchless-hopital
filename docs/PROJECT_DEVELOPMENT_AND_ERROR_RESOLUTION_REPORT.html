@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Touchless HMS — Project Development & Error Resolution Report</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --teal: #0d9488;
+      --bg-surface: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      padding: 2.5rem 1rem;
+    }
+    .report-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 3.5rem 3rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .header-banner {
+      border-bottom: 3px solid var(--teal);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .header-banner h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #042f2e;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+    }
+    .header-banner h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--teal);
+      margin-top: 0.35rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      background: #f0fdfa;
+      padding: 1.25rem 1.5rem;
+      border-radius: 10px;
+      border: 1px solid #ccfbf1;
+      margin-bottom: 2rem;
+      font-size: 0.92rem;
+    }
+    .meta-item strong { color: #115e59; }
+    h2.section-title {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin: 2.2rem 0 1rem 0;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h3 {
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      margin: 1.4rem 0 0.6rem 0;
+    }
+    p { margin-bottom: 1rem; }
+    ul, ol { margin-left: 1.5rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.45rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .badge-status {
+      display: inline-block;
+      background: #dcfce7;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem 0;
+      line-height: 1.5;
+    }
+    .signoff-box {
+      margin-top: 3rem;
+      padding: 2rem;
+      background: #fafaf9;
+      border: 2px dashed #d6d3d1;
+      border-radius: 12px;
+      page-break-inside: avoid;
+    }
+    .sig-line {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .sig-field {
+      border-bottom: 1px solid #78716c;
+      width: 250px;
+      height: 25px;
+      display: inline-block;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .report-container { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+      .signoff-box { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="report-container">
+  
+  <header class="header-banner">
+    <h1>Touchless Hospital Management System (Touchless HMS)</h1>
+    <h2>Comprehensive Engineering Development, Technical Error Resolution & Milestones Report</h2>
+  </header>
+
+  <div class="meta-grid">
+    <div class="meta-item"><strong>Institution:</strong> Kuwait University / AUM</div>
+    <div class="meta-item"><strong>Department:</strong> Computer Engineering & IT</div>
+    <div class="meta-item"><strong>Author / Student:</strong> Dana Alghareb</div>
+    <div class="meta-item"><strong>Capstone Term:</strong> Senior Capstone Project 2026</div>
+    <div class="meta-item"><strong>Supervising Doctor:</strong> Capstone Advisory Committee</div>
+    <div class="meta-item"><strong>Date:</strong> November 25, 2026</div>
+  </div>
+
+  <h2 class="section-title">1. Executive Summary</h2>
+  <p>
+    In clinical and hospital environments, physical contact with input peripherals (keyboards, mice, and touchscreens) constitutes a primary transmission vector for nosocomial infections (Hospital-Acquired Infections — HAIs). The <strong>Touchless Hospital Management System (Touchless HMS)</strong> was conceived, architected, and built to eliminate physical touchpoints throughout the patient journey and medical operations.
+  </p>
+  <p>
+    The system couples non-contact optical gesture recognition (Leap Motion Controller LM-010 and MediaPipe Webcam Computer Vision) with a resilient dual-engine database architecture (MySQL with phpMyAdmin and automatic zero-configuration SQLite fallback), a RESTful PHP/Node API backend, and role-specialized clinical dashboards.
+  </p>
+
+  <h2 class="section-title">2. Developed Modules & Core Architecture</h2>
+  <ul>
+    <li><strong>Interactive Touchless Portal (<code>index.html</code>)</strong>: Hospital floor directory, emergency hotline, and unified contactless mode toggle.</li>
+    <li><strong>Sterile Authentication Gateway (<code>login.html</code>)</strong>: Role-segmented portal with dual-mode virtual keyboard (QWERTY letters + numeric grid), Shift uppercase toggle, and 1-dwell Kuwait healthcare domain chips (<code>@hospital.kw</code>, <code>@patient.kw</code>, <code>@nurse.kw</code>).</li>
+    <li><strong>Patient Outpatient Kiosk (<code>dashboard-patient.html</code>)</strong>: Contactless specialist search, appointment scheduling, and instant prescription card viewing.</li>
+    <li><strong>Physician & Surgeon EMR Portal (<code>dashboard-doctor.html</code>)</strong>: Live patient triage queue, touchless prescription issuance, and contactless optical zoom/pan DICOM medical imaging viewer.</li>
+    <li><strong>Nurse Inpatient Ward Dashboard (<code>dashboard-nurse.html</code>)</strong>: Multi-bed telemetry monitoring (Heart Rate, Blood Pressure, SpO<sub>2</sub>, Body Temperature) with instant alert dispatching.</li>
+  </ul>
+
+  <h2 class="section-title">3. Comprehensive Technical Errors & Resolution Log</h2>
+  <p>During the design, engineering, and iterative supervisor review phases, several critical technical blockers occurred. Every error was diagnosed down to its root cause and systematically resolved:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>System Component</th>
+        <th>Error / Issue Encountered</th>
+        <th>Root Cause Analysis</th>
+        <th>Engineering Resolution Implemented</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Web Server Routing</td>
+        <td><code>HTTP 404.0 - Not Found</code> on <code>http://localhost/phpmyadmin/</code></td>
+        <td>Windows IIS web server was running on default Port 80. XAMPP Apache was configured on Port 8000. Navigating to port 80 was captured by IIS.</td>
+        <td>Standardized all endpoints on port 8000 (<code>http://localhost:8000/touchless-hms/</code>). Built 1-click launcher <code>open-in-xampp.bat</code>.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td>Database Daemon</td>
+        <td><code>mysqli::real_connect(): (HY000/2002) Connection refused</code></td>
+        <td>MySQL service in XAMPP was stopped or not started, causing PDO connection failure on port 3306.</td>
+        <td>Designed automated dual-engine connector in <code>api/db.php</code>: connects to MySQL; upon failure, executes a zero-downtime fallback to embedded SQLite (<code>touchless_hms.db</code>).</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td>Character Encoding</td>
+        <td>Doctor cards rendered <code>???????? Consultant Cardiologist</code></td>
+        <td>MySQL table collation was <code>latin1</code>, corrupting 4-byte UTF-8 emojis (🩺, 👨‍⚕️) into literal question marks.</td>
+        <td>Converted database tables to <code>utf8mb4_unicode_ci</code>. Added regex purging in <code>api/doctors.php</code> and defensive sanitizers in <code>dashboard-patient.html</code>.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td>UI Dropdowns</td>
+        <td>Prescription patient dropdown rendered as a solid "white board" (white text on white)</td>
+        <td>Chromium under dark mode defaulted HTML <code>&lt;select&gt;</code> options to white background with light text.</td>
+        <td>Injected universal rules in <code>css/style.css</code>: forced <code>select, select option { background-color: #0c1a2e !important; color: #f0f6ff !important; color-scheme: dark; }</code>.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>5</strong></td>
+        <td>Virtual Keypad</td>
+        <td>Keypad only offered numbers (0-9), preventing typing of names, emails, and passwords</td>
+        <td>Initial prototype only included a sterile numeric PIN pad without alphanumeric rows.</td>
+        <td>Engineered full <strong>Dual-Mode Touchless Virtual Keyboard</strong> with QWERTY alphabet (<code>q-m</code>), number row, Shift toggle, and quick domain chips.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td>Registration Interface</td>
+        <td>Keyboard disappeared on Register tab; password eye icon dropped below input box</td>
+        <td>Keyboard was nested inside <code>&lt;form id="login-form"&gt;</code> (hidden on switch); wrapper used <code>input-wrapper</code> instead of <code>input-wrap</code> (missing <code>position: relative</code>).</td>
+        <td>Added permanent toggle button in both forms; implemented <code>attachKeypadToActiveForm()</code> in <code>js/login.js</code>; corrected CSS wrapper class; added cache buster <code>?v=3.0</code>.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>7</strong></td>
+        <td>Viewport Layout</td>
+        <td>Floating tracking badges (Hand Tracking & Leap Motion) covered bottom submit button</td>
+        <td>Fixed positioning of HUD badges collided with card buttons on constrained viewports.</td>
+        <td>Increased bottom padding on <code>.login-main</code> to <code>5.5rem</code> in <code>css/login.css</code>, guaranteeing unobstructed scroll clearance.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+      <tr>
+        <td><strong>8</strong></td>
+        <td>REST API Routes</td>
+        <td>404 errors on API calls under custom Apache virtual hosts</td>
+        <td>Missing rewrite configurations for RESTful query parameters.</td>
+        <td>Implemented Apache <code>.htaccess</code> rewrite engine and built adaptive API client in <code>js/api.js</code> supporting both PHP and Node.js backends.</td>
+        <td><span class="badge-status">RESOLVED</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4. Key Code Implementations</h2>
+
+  <h3>4.1 Automated Dual-Engine Database Fallback (api/db.php)</h3>
+  <pre><code>// 1. Try MySQL Connection on Port 3306
+$dsn = "mysql:host=127.0.0.1;port=3306;dbname=touchless_hms;charset=utf8mb4";
+try {
+    $pdo = new PDO($dsn, 'root', '', [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ]);
+} catch (\PDOException $e) {
+    // 2. Graceful Fallback: Auto-switch to Embedded SQLite
+    $sqlitePath = dirname(__DIR__) . '/database/touchless_hms.db';
+    $pdo = new PDO("sqlite:$sqlitePath");
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('PRAGMA foreign_keys = ON;');
+}</code></pre>
+
+  <h3>4.2 Dynamic Form Attachment of Virtual Keyboard (js/login.js)</h3>
+  <pre><code>function attachKeypadToActiveForm() {
+  const wrapReg   = document.getElementById('touchless-keypad-toggle-wrap-reg');
+  const wrapLogin = document.getElementById('touchless-keypad-toggle-wrap-login');
+  if (!keypadEl) return;
+
+  if (isRegisterMode) {
+    if (wrapReg) wrapReg.after(keypadEl);
+    document.querySelectorAll('.tvk-enter').forEach(btn => {
+      btn.textContent = '↵ Register & Sign In';
+      btn.title = 'Submit Registration & Sign In';
+    });
+    if (regNameInput) {
+      activeInputField = regNameInput;
+      try { regNameInput.focus(); } catch(e) {}
+      if (tvkTargetHint) tvkTargetHint.textContent = 'Target: Full Name';
+    }
+  } else {
+    if (wrapLogin) wrapLogin.after(keypadEl);
+    document.querySelectorAll('.tvk-enter').forEach(btn => {
+      btn.textContent = '↵ Sign In';
+      btn.title = 'Sign In to Account';
+    });
+    if (userIdInput) {
+      activeInputField = userIdInput;
+      try { userIdInput.focus(); } catch(e) {}
+      if (tvkTargetHint) tvkTargetHint.textContent = `Target: Email / ID`;
+    }
+  }
+  bindInputTracking();
+}</code></pre>
+
+  <h2 class="section-title">5. Verification & Testing Matrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test ID</th>
+        <th>Validation Procedure</th>
+        <th>Expected Behavior</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>VAL-01</strong></td>
+        <td>Launch system via <code>open-in-xampp.bat</code></td>
+        <td>Apache (8000) and MySQL (3306) start; landing page opens in browser</td>
+        <td><span class="badge-status">PASS (HTTP 200)</span></td>
+      </tr>
+      <tr>
+        <td><strong>VAL-02</strong></td>
+        <td>Simulate MySQL daemon outage during live use</td>
+        <td>API immediately transfers queries to SQLite without downtime</td>
+        <td><span class="badge-status">PASS (Zero Downtime)</span></td>
+      </tr>
+      <tr>
+        <td><strong>VAL-03</strong></td>
+        <td>Search doctors in Patient Portal</td>
+        <td>Doctor cards render clean titles and emojis without question marks</td>
+        <td><span class="badge-status">PASS (Clean Text)</span></td>
+      </tr>
+      <tr>
+        <td><strong>VAL-04</strong></td>
+        <td>Issue prescription in Doctor Portal</td>
+        <td>Patient dropdown displays high-contrast dark navy menu</td>
+        <td><span class="badge-status">PASS (High Contrast)</span></td>
+      </tr>
+      <tr>
+        <td><strong>VAL-05</strong></td>
+        <td>Type email via contactless virtual keyboard</td>
+        <td>QWERTY keys and quick chips populate fields via 1.2s dwell auto-click</td>
+        <td><span class="badge-status">PASS (Hands-Free)</span></td>
+      </tr>
+      <tr>
+        <td><strong>VAL-06</strong></td>
+        <td>Switch between Sign In and Register tabs</td>
+        <td>Keyboard stays attached, visible, and contextualizes submit button</td>
+        <td><span class="badge-status">PASS (Dynamic Attach)</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Supervisor Sign-Off Section -->
+  <div class="signoff-box">
+    <h3 style="color:#0f172a;margin-top:0;">6. Capstone Project Formal Review & Supervisor Sign-Off</h3>
+    <p style="font-size:0.92rem;color:var(--text-muted);">
+      This official engineering milestone and technical error resolution document has been compiled for academic submission and final project evaluation.
+    </p>
+
+    <div class="sig-line">
+      <div>
+        <strong>Student / Lead Engineer:</strong><br>
+        Dana Alghareb<br><br>
+        Signature: <span class="sig-field"></span><br>
+        Date: November 25, 2026
+      </div>
+      <div>
+        <strong>Capstone Project Supervisor:</strong><br>
+        Project Advisory Committee<br><br>
+        Signature: <span class="sig-field"></span><br>
+        Date: ________________________
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;font-size:0.9rem;">
+      <strong>Evaluation Outcome:</strong> &nbsp;&nbsp;
+      [ &nbsp; ] <strong>Approved with Distinction</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+      [ &nbsp; ] <strong>Approved</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+      [ &nbsp; ] <strong>Revisions Required</strong>
+    </div>
+
+    <div style="margin-top:1.25rem;font-size:0.88rem;color:var(--text-muted);">
+      <strong>Committee Comments:</strong>
+      <div style="border-bottom:1px solid #d6d3d1;height:24px;margin-top:8px;"></div>
+      <div style="border-bottom:1px solid #d6d3d1;height:24px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

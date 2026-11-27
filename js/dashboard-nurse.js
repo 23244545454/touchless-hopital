@@ -22,12 +22,59 @@
     clearTimeout(toastT); toastT = setTimeout(() => { toast.style.opacity = '0'; }, 2200);
   }
 
-  /* ── Floating Cursor + Dwell ── */
+  /* ── Floating Cursor + Dwell & Mode Switching ── */
+  let gestureOn = sessionStorage.getItem('hms_control_mode') !== 'manual';
   const cursor = document.getElementById('gesture-cursor');
   const gcFill = document.getElementById('gc-fill-el');
-  if (cursor) cursor.style.display = 'block';
+  const gmStatus = document.getElementById('gm-status');
+  const btnNurseTouchless = document.getElementById('btn-mode-touchless');
+  const btnNurseManual    = document.getElementById('btn-mode-manual');
+  const gesturePill       = document.getElementById('gesture-pill');
+
+  function updateNurseModeUI(mode, userInitiated = false) {
+    gestureOn = (mode === 'touchless');
+    sessionStorage.setItem('hms_control_mode', mode);
+
+    if (gestureOn) {
+      document.body.classList.remove('manual-active');
+      if (btnNurseTouchless) btnNurseTouchless.classList.add('active');
+      if (btnNurseManual) btnNurseManual.classList.remove('active');
+      if (cursor) cursor.style.display = 'block';
+      if (gmStatus) gmStatus.textContent = 'ON';
+      if (userInitiated) {
+        GestureEngine.playBeep(880, 'sine', 0.14);
+        showToast('✋ Touchless Gesture Mode Enabled');
+      }
+    } else {
+      document.body.classList.add('manual-active');
+      cancelDwell();
+      if (btnNurseManual) btnNurseManual.classList.add('active');
+      if (btnNurseTouchless) btnNurseTouchless.classList.remove('active');
+      if (cursor) cursor.style.display = 'none';
+      if (gmStatus) gmStatus.textContent = 'OFF';
+      if (userInitiated) {
+        GestureEngine.playBeep(440, 'triangle', 0.14);
+        showToast('🖱️ Manual Mouse Mode Active');
+      }
+    }
+  }
+
+  updateNurseModeUI(sessionStorage.getItem('hms_control_mode') || 'touchless', false);
+
+  if (btnNurseTouchless) {
+    btnNurseTouchless.addEventListener('click', () => updateNurseModeUI('touchless', true));
+  }
+  if (btnNurseManual) {
+    btnNurseManual.addEventListener('click', () => updateNurseModeUI('manual', true));
+  }
+  if (gesturePill) {
+    gesturePill.addEventListener('click', () => {
+      updateNurseModeUI(gestureOn ? 'manual' : 'touchless', true);
+    });
+  }
 
   document.addEventListener('mousemove', (e) => {
+    if (!gestureOn) return;
     if (cursor) { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const target = el && el.closest('.gesture-target');

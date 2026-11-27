@@ -10,6 +10,19 @@
 </head>
 <body class="login-body">
 
+<!-- Floating Gesture Cursor (Touchless Mode) -->
+<div id="gesture-cursor" aria-hidden="true">
+  <div class="gc-ring"></div>
+  <div class="gc-dot"></div>
+  <svg class="gc-progress" viewBox="0 0 60 60">
+    <circle class="gc-track" cx="30" cy="30" r="26"/>
+    <circle class="gc-fill"  cx="30" cy="30" r="26" id="gc-fill-el"/>
+  </svg>
+</div>
+
+<!-- Gesture Toast Feedback -->
+<div id="gesture-toast" aria-live="polite"></div>
+
 <!-- Animated Background -->
 <canvas id="login-canvas" aria-hidden="true"></canvas>
 
@@ -36,21 +49,21 @@
 
       <!-- Role Cards -->
       <div class="role-showcase">
-        <div class="role-chip active" data-role="patient">
+        <div class="role-chip active gesture-target" data-role="patient" title="Dwell to switch to Patient">
           <span class="role-chip-icon">🧑‍⚕️</span>
           <div>
             <strong>Patient</strong>
             <small>Book & track appointments</small>
           </div>
         </div>
-        <div class="role-chip" data-role="doctor">
+        <div class="role-chip gesture-target" data-role="doctor" title="Dwell to switch to Doctor">
           <span class="role-chip-icon">👨‍⚕️</span>
           <div>
             <strong>Doctor</strong>
             <small>Patient records & scheduling</small>
           </div>
         </div>
-        <div class="role-chip" data-role="nurse">
+        <div class="role-chip gesture-target" data-role="nurse" title="Dwell to switch to Nurse">
           <span class="role-chip-icon">💉</span>
           <div>
             <strong>Nurse</strong>
@@ -73,10 +86,34 @@
 
     <div class="login-card glass-card">
 
+      <!-- ═══ SYSTEM CONTROL MODE SELECTOR (TOUCHLESS vs MANUAL) ═══ -->
+      <div class="login-control-bar" id="login-control-bar">
+        <div class="gesture-mode-pill gesture-target" id="gesture-pill" title="Toggle Touchless Gesture / Manual Mouse mode">
+          <span class="gm-dot" id="gm-dot"></span> Gesture Mode: <strong id="gm-status">ON</strong>
+        </div>
+        <div class="mode-toggle-group" role="group" aria-label="Touchless or Manual Mode">
+          <button type="button" class="mode-toggle-btn active gesture-target" id="btn-mode-touchless" data-mode="touchless" title="Enable Touchless Gesture Control">
+            ✋ Touchless
+          </button>
+          <button type="button" class="mode-toggle-btn gesture-target" id="btn-mode-manual" data-mode="manual" title="Enable Standard Mouse / Keyboard Control">
+            🖱️ Manual
+          </button>
+        </div>
+        <button type="button" class="login-cam-btn gesture-target" id="cam-toggle-btn" title="Toggle Webcam Hand Tracking">📷</button>
+      </div>
+
+      <!-- Touchless Status Notice -->
+      <div class="touchless-hud-banner" id="touchless-hud-banner">
+        <span class="thb-icon">✋</span>
+        <span class="thb-text" id="thb-text">
+          <strong>Touchless Mode Active:</strong> Point & dwell 1.2s over any button to auto-click hands-free.
+        </span>
+      </div>
+
       <!-- Auth Mode Switcher (Sign In vs Register) -->
       <div class="auth-mode-switch" style="display:flex;gap:0.5rem;margin-bottom:1.25rem;background:rgba(255,255,255,0.04);padding:0.35rem;border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
-        <button type="button" class="mode-btn active" id="btn-mode-login" style="flex:1;padding:0.55rem;border-radius:8px;border:none;background:var(--teal);color:#050c18;font-weight:700;font-size:0.85rem;cursor:pointer;transition:all 0.2s;">🔑 Sign In</button>
-        <button type="button" class="mode-btn" id="btn-mode-register" style="flex:1;padding:0.55rem;border-radius:8px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;">➕ Register (Patient)</button>
+        <button type="button" class="mode-btn active gesture-target" id="btn-mode-login" style="flex:1;padding:0.55rem;border-radius:8px;border:none;background:var(--teal);color:#050c18;font-weight:700;font-size:0.85rem;cursor:pointer;transition:all 0.2s;">🔑 Sign In</button>
+        <button type="button" class="mode-btn gesture-target" id="btn-mode-register" style="flex:1;padding:0.55rem;border-radius:8px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;">➕ Register Account</button>
       </div>
 
       <!-- Card Header -->
@@ -90,9 +127,9 @@
 
       <!-- Role Selector -->
       <div class="role-tabs" id="role-tabs" aria-label="Select your role">
-        <button class="role-tab active" data-role="patient" aria-pressed="true">Patient</button>
-        <button class="role-tab" data-role="doctor" aria-pressed="false">Doctor</button>
-        <button class="role-tab" data-role="nurse" aria-pressed="false">Nurse</button>
+        <button class="role-tab active gesture-target" data-role="patient" aria-pressed="true">Patient</button>
+        <button class="role-tab gesture-target" data-role="doctor" aria-pressed="false">Doctor</button>
+        <button class="role-tab gesture-target" data-role="nurse" aria-pressed="false">Nurse</button>
       </div>
 
       <!-- Error Message Banner -->
@@ -138,16 +175,134 @@
               autocomplete="current-password"
               required
             />
-            <button type="button" class="toggle-password" id="toggle-pwd" aria-label="Show or hide password">
+            <button type="button" class="toggle-password gesture-target" id="toggle-pwd" aria-label="Show or hide password" title="Toggle password visibility">
               <span id="eye-icon">👁️</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Sterile Touchless On-Screen Keyboard Toggle (Login) -->
+        <div class="touchless-keypad-toggle-wrap" id="touchless-keypad-toggle-wrap-login">
+          <button type="button" class="btn-toggle-keypad gesture-target btn-toggle-keypad-action" id="btn-toggle-keypad" title="Open sterile on-screen virtual keyboard">
+            <span>⌨️</span> <span class="keypad-toggle-text">Touchless Virtual Keyboard (Letters & Numbers)</span>
+          </button>
+        </div>
+
+        <!-- Touchless Virtual Keyboard (Full QWERTY Alphabet, Numbers & Medical Shortcuts) -->
+        <div class="touchless-virtual-keypad" id="touchless-virtual-keypad" style="display:none;">
+          <div class="tvk-header">
+            <div class="tvk-header-left">
+              <span class="tvk-title">⌨️ Touchless Keyboard</span>
+              <span class="tvk-target-hint" id="tvk-target-hint">Target: Email / ID</span>
+            </div>
+            <div class="tvk-mode-tabs" role="tablist">
+              <button type="button" class="tvk-mode-tab active gesture-target" id="tvk-tab-letters" data-layout="letters" title="Show Alphabet Letters">abc</button>
+              <button type="button" class="tvk-mode-tab gesture-target" id="tvk-tab-numbers" data-layout="numbers" title="Show Large Numpad">123</button>
+            </div>
+          </div>
+
+          <!-- Quick Medical Email & Domain Shortcuts (1-Dwell Rapid Fill) -->
+          <div class="tvk-quick-chips">
+            <button type="button" class="tvk-chip gesture-target" data-insert="@hospital.kw">@hospital.kw</button>
+            <button type="button" class="tvk-chip gesture-target" data-insert="@patient.kw">@patient.kw</button>
+            <button type="button" class="tvk-chip gesture-target" data-insert="@nurse.kw">@nurse.kw</button>
+            <button type="button" class="tvk-chip gesture-target" data-insert=".kw">.kw</button>
+            <button type="button" class="tvk-chip gesture-target" data-insert="@gmail.com">@gmail.com</button>
+          </div>
+
+          <!-- Layout 1: Full QWERTY Alphabet & Numbers -->
+          <div class="tvk-layout tvk-layout-letters" id="tvk-letters-layout">
+            <!-- Row 1: Numbers -->
+            <div class="tvk-row">
+              <button type="button" class="tvk-key gesture-target" data-key="1">1</button>
+              <button type="button" class="tvk-key gesture-target" data-key="2">2</button>
+              <button type="button" class="tvk-key gesture-target" data-key="3">3</button>
+              <button type="button" class="tvk-key gesture-target" data-key="4">4</button>
+              <button type="button" class="tvk-key gesture-target" data-key="5">5</button>
+              <button type="button" class="tvk-key gesture-target" data-key="6">6</button>
+              <button type="button" class="tvk-key gesture-target" data-key="7">7</button>
+              <button type="button" class="tvk-key gesture-target" data-key="8">8</button>
+              <button type="button" class="tvk-key gesture-target" data-key="9">9</button>
+              <button type="button" class="tvk-key gesture-target" data-key="0">0</button>
+            </div>
+            <!-- Row 2: Q W E R T Y U I O P -->
+            <div class="tvk-row">
+              <button type="button" class="tvk-key gesture-target" data-char="q">q</button>
+              <button type="button" class="tvk-key gesture-target" data-char="w">w</button>
+              <button type="button" class="tvk-key gesture-target" data-char="e">e</button>
+              <button type="button" class="tvk-key gesture-target" data-char="r">r</button>
+              <button type="button" class="tvk-key gesture-target" data-char="t">t</button>
+              <button type="button" class="tvk-key gesture-target" data-char="y">y</button>
+              <button type="button" class="tvk-key gesture-target" data-char="u">u</button>
+              <button type="button" class="tvk-key gesture-target" data-char="i">i</button>
+              <button type="button" class="tvk-key gesture-target" data-char="o">o</button>
+              <button type="button" class="tvk-key gesture-target" data-char="p">p</button>
+            </div>
+            <!-- Row 3: A S D F G H J K L -->
+            <div class="tvk-row">
+              <button type="button" class="tvk-key gesture-target" data-char="a">a</button>
+              <button type="button" class="tvk-key gesture-target" data-char="s">s</button>
+              <button type="button" class="tvk-key gesture-target" data-char="d">d</button>
+              <button type="button" class="tvk-key gesture-target" data-char="f">f</button>
+              <button type="button" class="tvk-key gesture-target" data-char="g">g</button>
+              <button type="button" class="tvk-key gesture-target" data-char="h">h</button>
+              <button type="button" class="tvk-key gesture-target" data-char="j">j</button>
+              <button type="button" class="tvk-key gesture-target" data-char="k">k</button>
+              <button type="button" class="tvk-key gesture-target" data-char="l">l</button>
+            </div>
+            <!-- Row 4: Shift, Z X C V B N M, Del -->
+            <div class="tvk-row">
+              <button type="button" class="tvk-key tvk-special gesture-target" id="tvk-shift" data-action="shift" title="Toggle Uppercase">⇧ Shift</button>
+              <button type="button" class="tvk-key gesture-target" data-char="z">z</button>
+              <button type="button" class="tvk-key gesture-target" data-char="x">x</button>
+              <button type="button" class="tvk-key gesture-target" data-char="c">c</button>
+              <button type="button" class="tvk-key gesture-target" data-char="v">v</button>
+              <button type="button" class="tvk-key gesture-target" data-char="b">b</button>
+              <button type="button" class="tvk-key gesture-target" data-char="n">n</button>
+              <button type="button" class="tvk-key gesture-target" data-char="m">m</button>
+              <button type="button" class="tvk-key tvk-special gesture-target" data-action="backspace" title="Delete character">⌫ Del</button>
+            </div>
+            <!-- Row 5: @, _, -, Space, ., Clear, Submit -->
+            <div class="tvk-row">
+              <button type="button" class="tvk-key gesture-target" data-key="@">@</button>
+              <button type="button" class="tvk-key gesture-target" data-key="-">-</button>
+              <button type="button" class="tvk-key gesture-target" data-key="_">_</button>
+              <button type="button" class="tvk-key tvk-space gesture-target" data-key=" ">␣ Space</button>
+              <button type="button" class="tvk-key gesture-target" data-key=".">.</button>
+              <button type="button" class="tvk-key tvk-special gesture-target" data-action="clear" title="Clear input field">✕ Clear</button>
+              <button type="button" class="tvk-key tvk-enter gesture-target" data-action="enter" title="Submit form">↵ Sign In</button>
+            </div>
+          </div>
+
+          <!-- Layout 2: Large Numpad & Symbols -->
+          <div class="tvk-layout tvk-layout-numbers" id="tvk-numbers-layout" style="display:none;">
+            <div class="tvk-numpad-grid">
+              <button type="button" class="tvk-key gesture-target" data-key="1">1</button>
+              <button type="button" class="tvk-key gesture-target" data-key="2">2</button>
+              <button type="button" class="tvk-key gesture-target" data-key="3">3</button>
+              <button type="button" class="tvk-key gesture-target" data-key="4">4</button>
+              <button type="button" class="tvk-key gesture-target" data-key="5">5</button>
+              <button type="button" class="tvk-key gesture-target" data-key="6">6</button>
+              <button type="button" class="tvk-key gesture-target" data-key="7">7</button>
+              <button type="button" class="tvk-key gesture-target" data-key="8">8</button>
+              <button type="button" class="tvk-key gesture-target" data-key="9">9</button>
+              <button type="button" class="tvk-key gesture-target" data-key="@">@</button>
+              <button type="button" class="tvk-key gesture-target" data-key="0">0</button>
+              <button type="button" class="tvk-key gesture-target" data-key=".">.</button>
+              <button type="button" class="tvk-key gesture-target" data-key="-">-</button>
+              <button type="button" class="tvk-key gesture-target" data-key="_">_</button>
+              <button type="button" class="tvk-key gesture-target" data-key="/">/</button>
+              <button type="button" class="tvk-key tvk-wide gesture-target" data-action="backspace">⌫ Del</button>
+              <button type="button" class="tvk-key tvk-wide gesture-target" data-action="clear">✕ Clear</button>
+              <button type="button" class="tvk-key tvk-wide tvk-enter gesture-target" data-action="enter">↵ Sign In</button>
+            </div>
           </div>
         </div>
 
         <!-- Surgeon-only: Gesture Auth option -->
         <div class="gesture-auth-toggle" id="gesture-toggle" style="display:none;">
           <div class="gate-divider"><span>or authenticate with</span></div>
-          <button type="button" class="btn-gesture-auth" id="gesture-auth-btn" aria-label="Authenticate with hand gesture">
+          <button type="button" class="btn-gesture-auth gesture-target" id="gesture-auth-btn" aria-label="Authenticate with hand gesture">
             <span class="ga-hand">✋</span>
             <div>
               <strong>Gesture Authentication</strong>
@@ -173,7 +328,7 @@
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" class="btn-login" id="login-btn">
+        <button type="submit" class="btn-login gesture-target" id="login-btn">
           <span class="btn-login-text" id="login-btn-text">Sign In as Patient</span>
           <span class="btn-login-icon">→</span>
           <span class="btn-loader" id="btn-loader" style="display:none;">
@@ -183,66 +338,177 @@
 
       </form>
 
-      <!-- 2. REGISTRATION FORM (New Patient) -->
+      <!-- 2. REGISTRATION FORM (Patient or Doctor) -->
       <form class="login-form" id="register-form" style="display:none;" novalidate>
-        <div class="form-group">
-          <label class="form-label"><span>👤</span> Full Name</label>
-          <input type="text" id="reg-name" class="form-input" placeholder="e.g. Jasem Al-Hasan" required />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label"><span>✉️</span> Email Address</label>
-          <input type="email" id="reg-email" class="form-input" placeholder="e.g. jasem@patient.kw" required />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label"><span>🔑</span> Password</label>
-          <input type="password" id="reg-password" class="form-input" placeholder="Min. 6 characters" required />
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label"><span>🪪</span> Civil ID Number</label>
-            <input type="text" id="reg-civilid" class="form-input" placeholder="e.g. 296051201948" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label"><span>📱</span> Phone Number</label>
-            <input type="tel" id="reg-phone" class="form-input" placeholder="e.g. +965 99112233" />
+        <!-- Account Type Picker -->
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label class="form-label"><span>🏷️</span> Registering Role</label>
+          <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:0.35rem;background:rgba(255,255,255,0.04);padding:0.3rem;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+            <button type="button" id="reg-type-patient" class="reg-type-btn active gesture-target" style="padding:0.5rem 0.2rem;border-radius:8px;border:none;background:var(--teal);color:#050c18;font-weight:700;font-size:0.78rem;cursor:pointer;">🧑 Patient</button>
+            <button type="button" id="reg-type-doctor" class="reg-type-btn gesture-target" style="padding:0.5rem 0.2rem;border-radius:8px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:0.78rem;cursor:pointer;">👨‍⚕️ Doctor</button>
+            <button type="button" id="reg-type-nurse" class="reg-type-btn gesture-target" style="padding:0.5rem 0.2rem;border-radius:8px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:0.78rem;cursor:pointer;">💉 Nurse</button>
+            <button type="button" id="reg-type-admin" class="reg-type-btn gesture-target" style="padding:0.5rem 0.2rem;border-radius:8px;border:none;background:transparent;color:var(--text-secondary);font-weight:600;font-size:0.78rem;cursor:pointer;">🛡️ Admin</button>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label"><span>🩸</span> Blood Type</label>
-          <select id="reg-blood" class="form-input" style="background:#0c1a2e;color:#fff;">
-            <option value="O+">O+ (Positive)</option>
-            <option value="O-">O- (Negative)</option>
-            <option value="A+">A+ (Positive)</option>
-            <option value="A-">A- (Negative)</option>
-            <option value="B+">B+ (Positive)</option>
-            <option value="B-">B- (Negative)</option>
-            <option value="AB+">AB+ (Positive)</option>
-            <option value="AB-">AB- (Negative)</option>
-          </select>
+          <label class="form-label"><span id="lbl-reg-name">👤 Full Name</span></label>
+          <input type="text" id="reg-name" class="form-input gesture-target" placeholder="e.g. Jasem Al-Hasan" required />
         </div>
 
-        <button type="submit" class="btn-login" id="reg-btn" style="margin-top:1rem;">
-          <span id="reg-btn-text">Create Account & Sign In</span>
+        <div class="form-group">
+          <label class="form-label"><span id="lbl-reg-email">✉️ Email Address</span></label>
+          <input type="email" id="reg-email" class="form-input gesture-target" placeholder="e.g. jasem@patient.kw" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label"><span>🔑 Password</span></label>
+          <div class="input-wrap">
+            <input type="password" id="reg-password" class="form-input gesture-target" placeholder="Min. 6 characters" required />
+            <button type="button" class="toggle-password gesture-target" id="toggle-reg-pwd" aria-label="Show or hide password" title="Toggle password visibility">
+              <span id="reg-eye-icon">👁️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Patient-Specific Fields -->
+        <div id="patient-only-fields">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label"><span>🪪</span> Civil ID Number</label>
+              <input type="text" id="reg-civilid" class="form-input gesture-target" placeholder="e.g. 296051201948" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label"><span>📱</span> Phone Number</label>
+              <input type="tel" id="reg-phone" class="form-input gesture-target" placeholder="e.g. +965 99112233" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span>🩸</span> Blood Type</label>
+            <select id="reg-blood" class="form-input gesture-target" style="background:#0c1a2e;color:#fff;">
+              <option value="O+">O+ (Positive)</option>
+              <option value="O-">O- (Negative)</option>
+              <option value="A+">A+ (Positive)</option>
+              <option value="A-">A- (Negative)</option>
+              <option value="B+">B+ (Positive)</option>
+              <option value="B-">B- (Negative)</option>
+              <option value="AB+">AB+ (Positive)</option>
+              <option value="AB-">AB- (Negative)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Doctor-Specific Fields -->
+        <div id="doctor-only-fields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label"><span>🏥</span> Clinical Department</label>
+            <select id="reg-department" class="form-input gesture-target" style="background:#0c1a2e;color:#fff;">
+              <option value="1">Cardiology (Floor 3)</option>
+              <option value="2">Neurology (Floor 4)</option>
+              <option value="3">Pediatrics (Floor 2)</option>
+              <option value="4">Orthopedics (Floor 1)</option>
+              <option value="5">Internal Medicine (Floor 2)</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label"><span>🩺</span> Specialization</label>
+              <input type="text" id="reg-specialization" class="form-input gesture-target" placeholder="e.g. Senior Cardiologist" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label"><span>🚪</span> Clinic Room</label>
+              <input type="text" id="reg-room" class="form-input gesture-target" placeholder="e.g. Clinic 308" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label"><span>📱</span> Staff Phone</label>
+              <input type="tel" id="reg-doc-phone" class="form-input gesture-target" placeholder="e.g. +965 99887766" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label"><span>💵</span> Consultation Fee (KWD)</label>
+              <input type="number" id="reg-fee" class="form-input gesture-target" placeholder="30.00" value="30.00" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Nurse-Specific Fields -->
+        <div id="nurse-only-fields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label"><span>🏥</span> Ward / Floor Station</label>
+            <select id="reg-nurse-ward" class="form-input gesture-target" style="background:#0c1a2e;color:#fff;">
+              <option value="Cardiology Ward · Floor 3">Cardiology Ward · Floor 3</option>
+              <option value="Intensive Care Unit (ICU) · Floor 2">Intensive Care Unit (ICU) · Floor 2</option>
+              <option value="Neurology Ward · Floor 4">Neurology Ward · Floor 4</option>
+              <option value="Pediatrics Ward · Floor 2">Pediatrics Ward · Floor 2</option>
+              <option value="Orthopedic Ward · Floor 1">Orthopedic Ward · Floor 1</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label"><span>⏰</span> Duty Shift</label>
+              <select id="reg-nurse-shift" class="form-input gesture-target" style="background:#0c1a2e;color:#fff;">
+                <option value="Morning (07:00 - 15:00)">Morning (07:00 - 15:00)</option>
+                <option value="Evening (15:00 - 23:00)">Evening (15:00 - 23:00)</option>
+                <option value="Night (23:00 - 07:00)">Night (23:00 - 07:00)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label"><span>📱</span> Staff Phone</label>
+              <input type="tel" id="reg-nurse-phone" class="form-input gesture-target" placeholder="e.g. +965 99776655" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin-Specific Fields -->
+        <div id="admin-only-fields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label"><span>🏢</span> Administrative Unit</label>
+            <select id="reg-admin-unit" class="form-input gesture-target" style="background:#0c1a2e;color:#fff;">
+              <option value="Hospital IT & Clinical Systems">Hospital IT & Clinical Systems</option>
+              <option value="Medical Operations & Quality">Medical Operations & Quality</option>
+              <option value="Executive Hospital Directorship">Executive Hospital Directorship</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span>📱</span> Administrative Phone</label>
+            <input type="tel" id="reg-admin-phone" class="form-input gesture-target" placeholder="e.g. +965 99001122" />
+          </div>
+        </div>
+
+        <!-- Sterile Touchless On-Screen Keyboard Toggle (Registration) -->
+        <div class="touchless-keypad-toggle-wrap" id="touchless-keypad-toggle-wrap-reg">
+          <button type="button" class="btn-toggle-keypad gesture-target btn-toggle-keypad-action" id="btn-toggle-keypad-reg" title="Open sterile on-screen virtual keyboard">
+            <span>⌨️</span> <span class="keypad-toggle-text">Touchless Virtual Keyboard (Letters & Numbers)</span>
+          </button>
+        </div>
+
+        <button type="submit" class="btn-login gesture-target" id="reg-btn" style="margin-top:1rem;">
+          <span id="reg-btn-text">Create Patient Account & Sign In</span>
           <span>→</span>
         </button>
       </form>
 
       <!-- Database Demo Accounts -->
       <div class="demo-section" id="demo-section">
-        <div class="gate-divider"><span>Database Demo Accounts</span></div>
+        <div class="gate-divider"><span>Database Demo Accounts (Dwell to 1-Click Login)</span></div>
         <div class="demo-accounts" id="demo-accounts">
-          <button class="demo-account" data-email="sarah@patient.kw" data-pass="password123" data-role="patient">
+          <button class="demo-account gesture-target" data-email="sarah@patient.kw" data-pass="password123" data-role="patient" title="Dwell to sign in as Patient Sarah">
             <span>🧑</span> Patient (Sarah)
           </button>
-          <button class="demo-account" data-email="ahmed@hospital.kw" data-pass="password123" data-role="doctor">
+          <button class="demo-account gesture-target" data-email="ahmed@hospital.kw" data-pass="password123" data-role="doctor" title="Dwell to sign in as Doctor Ahmed">
             <span>👨‍⚕️</span> Doctor (Dr. Ahmed)
           </button>
-          <button class="demo-account" data-email="fatima@nurse.kw" data-pass="password123" data-role="nurse">
+          <button class="demo-account gesture-target" data-email="fatima@nurse.kw" data-pass="password123" data-role="nurse" title="Dwell to sign in as Nurse Fatima">
             <span>💉</span> Nurse (Fatima)
           </button>
         </div>
@@ -257,7 +523,7 @@
 
     <!-- Back to site -->
     <div class="back-home">
-      <a href="index.html" class="back-link">← Back to main site</a>
+      <a href="index.html" class="back-link gesture-target">← Back to main site</a>
     </div>
 
   </main><!-- end .login-main -->
@@ -267,7 +533,7 @@
 <!-- Gesture Modal -->
 <div class="gesture-modal" id="gesture-modal" role="dialog" aria-modal="true" aria-label="Gesture authentication" style="display:none;">
   <div class="gesture-modal-content glass-card">
-    <button class="gesture-modal-close" id="gesture-modal-close" aria-label="Close gesture authentication">✕</button>
+    <button class="gesture-modal-close gesture-target" id="gesture-modal-close" aria-label="Close gesture authentication">✕</button>
     <div class="gesture-scan-area">
       <div class="gesture-ring gr1"></div>
       <div class="gesture-ring gr2"></div>
@@ -285,9 +551,15 @@
 </div>
 <div class="modal-backdrop" id="modal-backdrop" style="display:none;"></div>
 
+<!-- MediaPipe Hands & Webcam Tracking -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="js/webcam-gesture.js"></script>
 <script src="js/api.js"></script>
 <script src="js/main.js"></script>
-<script src="js/leap-gesture.js"></script>
-<script src="js/login.js"></script>
+<script src="js/leap-gesture.js?v=3.0"></script>
+<script src="js/login.js?v=3.0"></script>
 </body>
 </html>

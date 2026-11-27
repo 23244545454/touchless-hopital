@@ -55,7 +55,7 @@
   <!-- Diagram Header Bar -->
   <rect x="0" y="0" width="1000" height="52" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
   <rect x="0" y="0" width="6" height="52" fill="#0d9488"/>
-  <text x="24" y="26" class="title">Figure 2.1: Software Development Implementation Roadmap & Gantt Chart</text>
+  <text x="24" y="26" class="title">Figure 2.1: Software Development Implementation Roadmap &amp; Gantt Chart</text>
   <text x="24" y="42" class="subtitle">Touchless Hospital Management System (Touchless HMS) — Senior Graduation Project Report</text>
 
       <rect x="280" y="70" width="230" height="430" fill="#f8fafc"/>
@@ -75,19 +75,19 @@
     <text x="390" y="76" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">MIDTERM (OCT 21)</text>
   
       <g transform="translate(0, 110)">
-        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 1: UI Prototypes & Mockups</text>
+        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 1: UI Prototypes &amp; Mockups</text>
         <rect x="290" y="8" width="90" height="26" rx="5" fill="#0d9488" filter="url(#soft-shadow)"/>
         <text x="335" y="25" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">DONE (100%)</text>
       </g>
     
       <g transform="translate(0, 150)">
-        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 2: Relational DB & Dual Engine</text>
+        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 2: Relational DB &amp; Dual Engine</text>
         <rect x="310" y="8" width="80" height="26" rx="5" fill="#0d9488" filter="url(#soft-shadow)"/>
         <text x="350" y="25" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">DONE (100%)</text>
       </g>
     
       <g transform="translate(0, 190)">
-        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 2: REST APIs & Apache Routing</text>
+        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 2: REST APIs &amp; Apache Routing</text>
         <rect x="330" y="8" width="60" height="26" rx="5" fill="#0d9488" filter="url(#soft-shadow)"/>
         <text x="360" y="25" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">DONE (100%)</text>
       </g>
@@ -123,13 +123,13 @@
       </g>
     
       <g transform="translate(0, 430)">
-        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 5: Clinical Usability & Latency Tests</text>
+        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 5: Clinical Usability &amp; Latency Tests</text>
         <rect x="670" y="8" width="160" height="26" rx="5" fill="#7c3aed" filter="url(#soft-shadow)"/>
         <text x="750" y="25" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">PLANNED (0%)</text>
       </g>
     
       <g transform="translate(0, 470)">
-        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 5: Final Dissertation & Defense Demo</text>
+        <text x="30" y="24" font-size="11.5" font-weight="600" fill="#1e293b">Phase 5: Final Dissertation &amp; Defense Demo</text>
         <rect x="760" y="8" width="150" height="26" rx="5" fill="#10b981" filter="url(#soft-shadow)"/>
         <text x="835" y="25" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">PLANNED (0%)</text>
       </g>

@@ -55,7 +55,7 @@
   <!-- Diagram Header Bar -->
   <rect x="0" y="0" width="1080" height="52" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
   <rect x="0" y="0" width="6" height="52" fill="#0d9488"/>
-  <text x="24" y="26" class="title">Figure 1.5: Detailed UML Class Diagram — Attributes, Methods & Relationships</text>
+  <text x="24" y="26" class="title">Figure 1.5: Detailed UML Class Diagram — Attributes, Methods &amp; Relationships</text>
   <text x="24" y="42" class="subtitle">Touchless Hospital Management System (Touchless HMS) — Senior Graduation Project Report</text>
 
       <g filter="url(#card-shadow)">
@@ -128,7 +128,7 @@
         <text x="350" y="733" font-size="10" fill="#0f766e" class="mono">+ isAlarmTriggered(): bool</text><text x="350" y="748" font-size="10" fill="#0f766e" class="mono">+ logReading(): void</text>
       </g>
     
-    <!-- User to Doctor & Patient (Inheritance) -->
+    <!-- User to Doctor &amp; Patient (Inheritance) -->
     <path d="M 160 250 L 160 310" stroke="#0d9488" stroke-width="1.8"/>
     <polygon points="160,250 154,262 166,262" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
 

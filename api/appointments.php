@@ -9,9 +9,29 @@ require_once __DIR__ . '/db.php';
 $method = $_SERVER['REQUEST_METHOD'];
 
 // ---------------------------------------------------------------------
-// 1. GET APPOINTMENTS (Filtered by patient_id or doctor_id)
+// 1. GET APPOINTMENTS (Filtered by patient_id or doctor_id or slot check)
 // ---------------------------------------------------------------------
 if ($method === 'GET') {
+    // Check doctor slot availability on specific date
+    if (isset($_GET['check_doctor_id']) && isset($_GET['date'])) {
+        $cDocId = (int)$_GET['check_doctor_id'];
+        $cDate  = trim($_GET['date']);
+        $stmt = $pdo->prepare('
+            SELECT appointment_time 
+            FROM appointments 
+            WHERE doctor_id = ? AND appointment_date = ? AND status IN ("scheduled", "confirmed")
+        ');
+        $stmt->execute([$cDocId, $cDate]);
+        $bookedSlots = $stmt->fetchAll(PDO::FETCH_COLUMN, 0);
+
+        sendResponse(200, [
+            'success'     => true,
+            'doctorId'    => $cDocId,
+            'date'        => $cDate,
+            'bookedSlots' => $bookedSlots ?: []
+        ]);
+    }
+
     $patientId = isset($_GET['patient_id']) ? (int)$_GET['patient_id'] : 0;
     $doctorId  = isset($_GET['doctor_id'])  ? (int)$_GET['doctor_id']  : 0;
 
@@ -80,6 +100,93 @@ if ($method === 'POST') {
             sendResponse(404, ['error' => 'Doctor not found']);
         }
         $departmentId = (int)$doc['department_id'];
+    }
+
+    // -----------------------------------------------------------------
+    // DOUBLE-BOOKING COLLISION DETECTION & RECOMMENDATION ENGINE
+    // -----------------------------------------------------------------
+    $conflictStmt = $pdo->prepare('
+        SELECT a.id, a.appointment_date, a.appointment_time, 
+               u.full_name as doctor_name, dep.name as department_name, 
+               doc.department_id, doc.specialization
+        FROM appointments a
+        JOIN doctors doc ON a.doctor_id = doc.id
+        JOIN users u ON doc.user_id = u.id
+        JOIN departments dep ON doc.department_id = dep.id
+        WHERE a.doctor_id = ? AND a.appointment_date = ? AND a.appointment_time = ?
+        AND a.status IN ("scheduled", "confirmed")
+    ');
+    $conflictStmt->execute([$doctorId, $appointmentDate, $appointmentTime]);
+    $conflict = $conflictStmt->fetch();
+
+    if ($conflict) {
+        $deptIdForSearch = (int)$conflict['department_id'];
+
+        // 1. Find alternative FREE doctors in the SAME department (meeting the patient\'s type of condition)
+        $altDocStmt = $pdo->prepare('
+            SELECT doc.id, doc.user_id, doc.department_id, doc.specialization, doc.room_number,
+                   doc.available_days, doc.consultation_fee, doc.rating,
+                   u.full_name, u.avatar,
+                   dep.name as department_name, dep.floor as department_floor, dep.icon as department_icon
+            FROM doctors doc
+            JOIN users u ON doc.user_id = u.id
+            JOIN departments dep ON doc.department_id = dep.id
+            WHERE doc.department_id = ? AND doc.id != ?
+            AND doc.id NOT IN (
+                SELECT a2.doctor_id FROM appointments a2
+                WHERE a2.appointment_date = ? AND a2.appointment_time = ?
+                AND a2.status IN ("scheduled", "confirmed")
+            )
+            ORDER BY doc.rating DESC
+        ');
+        $altDocStmt->execute([$deptIdForSearch, $doctorId, $appointmentDate, $appointmentTime]);
+        $recommendedDoctors = $altDocStmt->fetchAll();
+
+        // Fallback: If no doctors in same department, recommend top free specialists hospital-wide
+        if (empty($recommendedDoctors)) {
+            $anyDocStmt = $pdo->prepare('
+                SELECT doc.id, doc.user_id, doc.department_id, doc.specialization, doc.room_number,
+                       doc.available_days, doc.consultation_fee, doc.rating,
+                       u.full_name, u.avatar,
+                       dep.name as department_name, dep.floor as department_floor, dep.icon as department_icon
+                FROM doctors doc
+                JOIN users u ON doc.user_id = u.id
+                JOIN departments dep ON doc.department_id = dep.id
+                WHERE doc.id != ?
+                AND doc.id NOT IN (
+                    SELECT a2.doctor_id FROM appointments a2
+                    WHERE a2.appointment_date = ? AND a2.appointment_time = ?
+                    AND a2.status IN ("scheduled", "confirmed")
+                )
+                ORDER BY doc.rating DESC LIMIT 3
+            ');
+            $anyDocStmt->execute([$doctorId, $appointmentDate, $appointmentTime]);
+            $recommendedDoctors = $anyDocStmt->fetchAll();
+        }
+
+        // 2. Find alternative free time slots for this doctor on this day
+        $allSlots = ['09:00 AM', '10:00 AM', '11:30 AM', '02:00 PM', '03:30 PM'];
+        $bookedSlotsStmt = $pdo->prepare('
+            SELECT appointment_time FROM appointments
+            WHERE doctor_id = ? AND appointment_date = ? AND status IN ("scheduled", "confirmed")
+        ');
+        $bookedSlotsStmt->execute([$doctorId, $appointmentDate]);
+        $bookedTimes = $bookedSlotsStmt->fetchAll(PDO::FETCH_COLUMN, 0);
+
+        $freeSlots = array_values(array_diff($allSlots, $bookedTimes ?: []));
+
+        sendResponse(409, [
+            'success'            => false,
+            'conflict'           => true,
+            'message'            => "Dr. {$conflict['doctor_name']} is already scheduled for an appointment on {$appointmentDate} at {$appointmentTime}.",
+            'doctorName'         => $conflict['doctor_name'],
+            'departmentName'     => $conflict['department_name'],
+            'specialization'     => $conflict['specialization'],
+            'requestedDate'      => $appointmentDate,
+            'requestedTime'      => $appointmentTime,
+            'recommendedDoctors' => $recommendedDoctors,
+            'alternativeSlots'   => $freeSlots
+        ]);
     }
 
     $insStmt = $pdo->prepare('
