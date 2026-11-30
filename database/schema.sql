@@ -1,7 +1,9 @@
 -- =====================================================================
 -- Touchless Hospital Management System (Touchless HMS)
 -- Relational Database Schema (ANSI SQL / SQLite / PostgreSQL / MySQL)
--- Author: Dana Alghareb (Kuwait University - 2026)
+-- American University of the Middle East (AUM) — Senior Capstone 2026
+-- Supervisor: Louai Saker
+-- Authors: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)
 -- =====================================================================
 
 PRAGMA foreign_keys = ON;

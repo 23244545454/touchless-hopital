@@ -6,8 +6,12 @@
 **Department:** Computer Engineering / Computer Science  
 **Academic Year:** 2026  
 **Project Title:** Touchless Hospital Management System (Touchless HMS)  
-**Student Name:** Dana Alghareb  
-**Supervising Faculty:** Graduation Project Committee  
+**Supervisor:** Louai Saker  
+**Engineering Team:**  
+- **Danah AlGhareeb** (ID: 63052)  
+- **Fai AlRashidi** (ID: 10091365)  
+- **Hussain Almutairi** (ID: 75434)  
+- **Shaheen Omar** (ID: 69294)  
 
 ---
 

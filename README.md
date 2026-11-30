@@ -1,7 +1,12 @@
 # 🏥 Touchless Hospital Management System (Touchless HMS)
 
-> **Graduate Capstone Project — Kuwait University (2026)**  
-> **Author:** Dana Alghareb  
+> **Senior Capstone Graduation Project — American University of the Middle East (AUM) (2026)**  
+> **Supervisor:** Louai Saker  
+> **Engineering Team:**  
+> - **Danah AlGhareeb** (ID: 63052)  
+> - **Fai AlRashidi** (ID: 10091365)  
+> - **Hussain Almutairi** (ID: 75434)  
+> - **Shaheen Omar** (ID: 69294)  
 > **Live Demo:** [https://23244545454.github.io/touchless-hopital/](https://23244545454.github.io/touchless-hopital/)
 
 ---

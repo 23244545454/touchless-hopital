@@ -1,10 +1,14 @@
 # Touchless Hospital Management System (Touchless HMS)
 ## Relational Database Schema & System Architecture Documentation
 
-**Author:** Dana Alghareb  
-**Institution:** Kuwait University — Graduation Project  
-**Academic Advisor:** Week 4 Milestone Report  
-**Leap Motion Integration Advisor:** Mr. Anas  
+**Institution:** American University of the Middle East (AUM)  
+**Supervisor:** Louai Saker  
+**Engineering Team:**  
+- **Danah AlGhareeb** (ID: 63052)  
+- **Fai AlRashidi** (ID: 10091365)  
+- **Hussain Almutairi** (ID: 75434)  
+- **Shaheen Omar** (ID: 69294)  
+**Leap Motion Hardware Advisor:** Mr. Anas  
 
 ---
 

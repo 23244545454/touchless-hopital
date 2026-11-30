@@ -1,7 +1,8 @@
 <?php
 // =====================================================================
 // api/db.php — Database Connection Engine (PHP PDO with MySQL & SQLite)
-// Touchless Hospital Management System (Kuwait University - 2026)
+// Touchless Hospital Management System — American University of the Middle East (AUM - 2026)
+// Supervisor: Louai Saker · Team: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)
 // =====================================================================
 
 header('Content-Type: application/json; charset=UTF-8');

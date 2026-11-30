@@ -3,14 +3,18 @@
 
 ---
 
-**Academic Institution:** Kuwait University / American University of the Middle East (AUM)  
+**Academic Institution:** American University of the Middle East (AUM)  
 **Department:** Computer Engineering & Information Technology  
 **Capstone Project:** Senior Graduation Capstone 2026  
 **Project Title:** Touchless Hospital Management System (Touchless HMS)  
-**Author / Lead Engineer:** Dana Alghareb  
-**Supervising Professor:** Capstone Advisory Committee  
-**Document Version:** 4.0 (Comprehensive Oral Defense Edition)  
-**Date:** November 2026  
+**Project Supervisor:** Louai Saker  
+**Authors / Engineering Team:**  
+- **Danah AlGhareeb** (ID: 63052)  
+- **Fai AlRashidi** (ID: 10091365)  
+- **Hussain Almutairi** (ID: 75434)  
+- **Shaheen Omar** (ID: 69294)  
+**Document Version:** 4.1 (Comprehensive Oral Defense Edition)  
+**Date:** Academic Year 2026  
 
 ---
 

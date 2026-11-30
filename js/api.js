@@ -6,8 +6,9 @@
 //  3. Direct local file execution (file:///*)
 //  4. Node.js server (node server.js on Port 3000)
 //  5. Automatic offline failover
-// Kuwait University — Graduation Project 2026
-// Author: Dana Alghareb
+// American University of the Middle East (AUM) — Graduation Project 2026
+// Supervisor: Louai Saker
+// Authors: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)
 // =====================================================================
 
 (function (window) {

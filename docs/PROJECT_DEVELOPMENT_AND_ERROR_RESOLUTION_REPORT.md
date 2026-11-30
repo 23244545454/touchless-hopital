@@ -3,14 +3,18 @@
 
 ---
 
-**Academic Institution:** Kuwait University / American University of the Middle East (AUM)  
+**Academic Institution:** American University of the Middle East (AUM)  
 **Department:** Computer Engineering & Information Technology  
 **Capstone Project:** Senior Graduation Capstone 2026  
 **Project Title:** Touchless Hospital Management System (Touchless HMS)  
-**Lead Engineer / Author:** Dana Alghareb  
-**Supervising Professor:** Capstone Advisory Committee / Project Supervisor  
-**Document Version:** 3.5 (Final Cumulative Review & Sign-Off)  
-**Date of Submission:** November 25, 2026  
+**Project Supervisor:** Louai Saker  
+**Engineering Team:**  
+- **Danah AlGhareeb** (ID: 63052)  
+- **Fai AlRashidi** (ID: 10091365)  
+- **Hussain Almutairi** (ID: 75434)  
+- **Shaheen Omar** (ID: 69294)  
+**Document Version:** 3.6 (Final Cumulative Review & Sign-Off)  
+**Date of Submission:** Academic Year 2026  
 
 ---
 
@@ -221,17 +225,20 @@ This technical document has been prepared for formal academic evaluation and sig
 ### Student Declaration
 *I hereby declare that the development milestones, technical challenges, and resolutions documented herein represent the work completed on the Touchless Hospital Management System (Touchless HMS).*
 
-**Student Name:** Dana Alghareb  
-**Signature:** `___________________________________`  
-**Date:** November 25, 2026  
+**Engineering Team Members:**  
+1. Danah AlGhareeb (ID: 63052) — Signature: `________________________`  
+2. Fai AlRashidi (ID: 10091365) — Signature: `________________________`  
+3. Hussain Almutairi (ID: 75434) — Signature: `________________________`  
+4. Shaheen Omar (ID: 69294) — Signature: `________________________`  
+**Date:** Academic Year 2026  
 
 ---
 
 ### Academic Supervisor Review & Formal Sign-Off
 *I have examined the completed Touchless Hospital Management System, reviewed the technical resolutions documented in this report, and verified the successful execution of the system.*
 
-**Capstone Supervisor Name:** `___________________________________`  
-**Academic Title / Department:** `___________________________________`  
+**Capstone Supervisor Name:** Louai Saker  
+**Institution:** American University of the Middle East (AUM)  
 **Supervisory Decision:** $\square$ **Approved** $\quad\square$ **Approved with Minor Revisions** $\quad\square$ **Deferred**  
 **Comments / Feedback:**  
 `__________________________________________________________________________________________`  

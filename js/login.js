@@ -1,6 +1,8 @@
 /* ============================================================
    TOUCHLESS HMS — Login & Registration Logic (Database Connected)
-   Author: Dana Alghareb (Kuwait University - 2026)
+   American University of the Middle East (AUM) — 2026
+   Supervisor: Louai Saker
+   Team: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)
    ============================================================ */
 
 (function () {
@@ -700,7 +702,9 @@
 
   /* ─────────────────────────────────────────────────────────────
      STERILE TOUCHLESS ON-SCREEN KEYBOARD (Letters & Numbers)
-     Author: Dana Alghareb (Kuwait University - 2026)
+     American University of the Middle East (AUM) — 2026
+     Supervisor: Louai Saker
+     Team: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)
   ───────────────────────────────────────────────────────────── */
   const btnToggleKeypad  = document.getElementById('btn-toggle-keypad');
   const keypadToggleText = document.getElementById('keypad-toggle-text');

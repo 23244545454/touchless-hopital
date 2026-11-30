@@ -11,8 +11,9 @@ function clearAndRender() {
   console.clear();
   console.log('========================================================================');
   console.log('   TOUCHLESS HMS — REAL-TIME SQLITE DATABASE TERMINAL WATCHER');
-  console.log('   Graduation Capstone Project — Kuwait University (2026)');
-  console.log('   Author: Dana Alghareb');
+  console.log('   Senior Capstone Project — American University of the Middle East (AUM) (2026)');
+  console.log('   Supervisor: Louai Saker');
+  console.log('   Team: Danah AlGhareeb (63052), Fai AlRashidi (10091365), Hussain Almutairi (75434), Shaheen Omar (69294)');
   console.log('========================================================================\n');
 
   try {
