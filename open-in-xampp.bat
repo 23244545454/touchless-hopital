@@ -2,7 +2,8 @@
 title Touchless HMS — 1-Click XAMPP & phpMyAdmin Launcher
 echo ==============================================================
 echo    Touchless Hospital Management System (XAMPP Mode)
-echo    Kuwait University / AUM Graduation Capstone (2026)
+echo    American University of the Middle East (AUM) — Senior Capstone (2026)
+echo    Supervisor: Louai Saker · Team: Danah AlGhareeb, Fai AlRashidi, Hussain Almutairi, Shaheen Omar
 echo ==============================================================
 echo.
 
